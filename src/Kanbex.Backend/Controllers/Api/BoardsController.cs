@@ -1,10 +1,10 @@
 using System.Security.Claims;
-using Kanbex.Web.Contracts;
-using Kanbex.Web.Services;
+using Kanbex.Backend.Contracts;
+using Kanbex.Backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kanbex.Web.Controllers.Api;
+namespace Kanbex.Backend.Controllers.Api;
 
 [ApiController]
 [Authorize]

@@ -1,10 +1,10 @@
 using Kanbex.Infrastructure.Domain.Entities;
 using Kanbex.Infrastructure.Domain.Enums;
 using Kanbex.Infrastructure.Persistence;
-using Kanbex.Web.Contracts;
+using Kanbex.Backend.Contracts;
 using Microsoft.EntityFrameworkCore;
 
-namespace Kanbex.Web.Services;
+namespace Kanbex.Backend.Services;
 
 /// <summary>Снимок карточки до сохранения: по нему считается diff для истории.</summary>
 public sealed record TaskState(

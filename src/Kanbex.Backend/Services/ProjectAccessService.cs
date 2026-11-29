@@ -2,7 +2,7 @@ using Kanbex.Infrastructure.Domain.Enums;
 using Kanbex.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace Kanbex.Web.Services;
+namespace Kanbex.Backend.Services;
 
 /// <summary>
 /// Единая точка проверки доступа к доске. Creator — владелец проекта,

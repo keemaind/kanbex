@@ -1,12 +1,12 @@
 using Kanbex.Infrastructure.Identity;
-using Kanbex.Web.Contracts;
-using Kanbex.Web.Services;
+using Kanbex.Backend.Contracts;
+using Kanbex.Backend.Services;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kanbex.Web.Controllers.Api;
+namespace Kanbex.Backend.Controllers.Api;
 
 /// <summary>
 /// API аутентификации на ASP.NET Core Identity. React и API работают на одном

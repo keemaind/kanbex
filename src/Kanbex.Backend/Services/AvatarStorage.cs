@@ -1,4 +1,4 @@
-namespace Kanbex.Web.Services;
+namespace Kanbex.Backend.Services;
 
 /// <summary>
 /// Хранение аватаров в `wwwroot/uploads`. Тип определяется по сигнатуре, а не

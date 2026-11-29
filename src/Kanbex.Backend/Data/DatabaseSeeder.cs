@@ -1,7 +1,7 @@
 using Kanbex.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 
-namespace Kanbex.Web.Data;
+namespace Kanbex.Backend.Data;
 
 /// <summary>
 /// Наполняет базу данными, без которых приложение не может работать:

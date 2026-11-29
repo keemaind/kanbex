@@ -1,5 +1,5 @@
 using System.Reflection;
-using Kanbex.Web.Controllers.Api;
+using Kanbex.Backend.Controllers.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

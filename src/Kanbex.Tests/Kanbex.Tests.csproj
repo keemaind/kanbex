@@ -20,7 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Kanbex.Infrastructure\Kanbex.Infrastructure.csproj" />
-    <ProjectReference Include="..\Kanbex.Web\Kanbex.Web.csproj" />
+    <ProjectReference Include="..\Kanbex.Backend\Kanbex.Backend.csproj" />
   </ItemGroup>
 
 </Project>

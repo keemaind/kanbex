@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Kanbex.Infrastructure.Domain.Enums;
-using Kanbex.Web.Contracts;
+using Kanbex.Backend.Contracts;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
 

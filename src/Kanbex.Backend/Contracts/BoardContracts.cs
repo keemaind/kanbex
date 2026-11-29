@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Kanbex.Infrastructure.Domain.Enums;
 
-namespace Kanbex.Web.Contracts;
+namespace Kanbex.Backend.Contracts;
 
 public sealed record BoardSummaryResponse(
     Guid Id,

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kanbex.Web.Controllers;
+namespace Kanbex.Backend.Controllers;
 
 /// <summary>
 /// Вводная MVC-страница и Razor-хост SPA для клиентских маршрутов,

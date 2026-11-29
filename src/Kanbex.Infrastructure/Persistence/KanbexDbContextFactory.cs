@@ -27,6 +27,6 @@ public sealed class KanbexDbContextFactory : IDesignTimeDbContextFactory<KanbexD
         }
 
         var root = directory?.FullName ?? Directory.GetCurrentDirectory();
-        return Path.Combine(root, "src", "Kanbex.Web", "kanbex.db");
+        return Path.Combine(root, "src", "Kanbex.Backend", "kanbex.db");
     }
 }

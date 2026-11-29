@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Kanbex.Web.Contracts;
+namespace Kanbex.Backend.Contracts;
 
 /// <summary>Данные регистрации из React-формы.</summary>
 public sealed record RegisterRequest(

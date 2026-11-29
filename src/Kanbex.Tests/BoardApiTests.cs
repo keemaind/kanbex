@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 using Kanbex.Infrastructure.Domain.Entities;
 using Kanbex.Infrastructure.Domain.Enums;
 using Kanbex.Infrastructure.Persistence;
-using Kanbex.Web.Contracts;
+using Kanbex.Backend.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;

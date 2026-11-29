@@ -1,7 +1,7 @@
 using Kanbex.Infrastructure.Identity;
 using Kanbex.Infrastructure.Persistence;
-using Kanbex.Web.Data;
-using Kanbex.Web.Services;
+using Kanbex.Backend.Data;
+using Kanbex.Backend.Services;
 using Kanbex.Infrastructure.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

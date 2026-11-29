@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
-namespace Kanbex.Web.Services;
+namespace Kanbex.Backend.Services;
 
 /// <summary>Validates CSRF tokens for every state-changing API request.</summary>
 public sealed class ApiAntiforgeryFilter(IAntiforgery antiforgery) : IAsyncActionFilter

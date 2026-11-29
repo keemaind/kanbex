@@ -1,10 +1,10 @@
 using Kanbex.Infrastructure.Domain.Entities;
 using Kanbex.Infrastructure.Domain.Enums;
 using Kanbex.Infrastructure.Persistence;
-using Kanbex.Web.Contracts;
+using Kanbex.Backend.Contracts;
 using Microsoft.EntityFrameworkCore;
 
-namespace Kanbex.Web.Services;
+namespace Kanbex.Backend.Services;
 
 /// <summary>
 /// Каталог тегов доски и привязка к задачам. Каталогом управляет Creator,
