@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
 
+import { describeApiError } from '@/shared/api'
+import { fetchTaskHistory } from '@/shared/api'
+import type { BoardColumn as BoardColumnModel, TaskHistoryEntry } from '@/shared/types'
 import { LoadingState } from '@kanbex/ui'
-
-import { describeApiError } from '../../services/api.js'
-import { fetchTaskHistory } from '../../services/boardsApi.js'
-
-import type { BoardColumn as BoardColumnModel, TaskHistoryEntry } from '../../types/index.js'
 
 export interface TaskHistoryProps {
   boardId: string

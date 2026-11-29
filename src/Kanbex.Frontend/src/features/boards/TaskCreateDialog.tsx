@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
+import type { BoardMember, TaskPriority } from '@/shared/types'
 import { AppDatePickerField, AppDialog, AppOption, AppSelect, AppTextField } from '@kanbex/ui'
 
 import { toApiDate } from './taskDates.js'
 
 import type { NewTaskInput } from './boardLogic.js'
-import type { BoardMember, TaskPriority } from '../../types/index.js'
 
 export interface TaskCreateDialogProps {
   /** Название колонки, в которую попадёт карточка. */

@@ -1,4 +1,4 @@
-import type { BoardSummary } from '../../types/index.js'
+import type { BoardSummary } from '@/shared/types'
 
 /** Доля завершённых карточек проекта в диапазоне 0..1. */
 export function getProjectProgress(

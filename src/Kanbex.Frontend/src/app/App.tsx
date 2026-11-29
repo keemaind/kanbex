@@ -3,11 +3,10 @@ import type { CSSProperties } from 'react'
 
 import { BrowserRouter } from 'react-router'
 
+import { AuthProvider } from '@/features/auth'
+import { ThemeSettingsProvider, useThemeSettings } from '@/features/theme'
+import { AppRouter } from '@/routes'
 import { AppThemeProvider } from '@kanbex/ui'
-
-import { ThemeSettingsProvider, useThemeSettings } from './themeSettings.js'
-import { AuthProvider } from '../features/auth/index.js'
-import { AppRouter } from '../routes/index.js'
 
 function hexToHsl(hex: string): [number, number, number] {
   const red = parseInt(hex.slice(1, 3), 16) / 255

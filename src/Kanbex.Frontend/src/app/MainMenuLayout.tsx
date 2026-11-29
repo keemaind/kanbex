@@ -2,16 +2,15 @@ import { useState } from 'react'
 
 import { Outlet, useLocation, useNavigate } from 'react-router'
 
+import { useAuth } from '@/features/auth'
+import { getInitials } from '@/shared/lib'
+import { FolderIcon, HomeIcon, InfoIcon, MenuIcon, MenuOpenIcon, SettingsIcon } from '@/shared/ui'
 import {
   AppIconButton,
   AppNavigationRail,
   AppNavigationRailAction,
   AppNavigationRailItem,
 } from '@kanbex/ui'
-
-import { getInitials } from './avatar.js'
-import { FolderIcon, HomeIcon, InfoIcon, MenuIcon, MenuOpenIcon, SettingsIcon } from './icons.js'
-import { useAuth } from '../features/auth/index.js'
 
 const destinations = [
   { value: 'home', label: 'Главная', path: '/home', icon: <HomeIcon /> },

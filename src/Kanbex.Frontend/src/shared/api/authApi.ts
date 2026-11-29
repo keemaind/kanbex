@@ -1,7 +1,7 @@
+import type { CurrentUser, LoginRequest, RegisterRequest } from '@/shared/types'
+
 import { getAntiforgeryToken, resetAntiforgeryToken } from './antiforgery.js'
 import { toApiError } from './api.js'
-
-import type { CurrentUser, LoginRequest, RegisterRequest } from '../types/index.js'
 
 export interface ChangePasswordRequest {
   currentPassword: string

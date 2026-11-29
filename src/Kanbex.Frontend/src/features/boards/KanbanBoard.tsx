@@ -11,12 +11,13 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core'
 
+import type { BoardColumn as BoardColumnModel, BoardMember, TaskCard as TaskCardModel } from '@/shared/types'
+
 import { BoardColumn } from './BoardColumn.js'
 
-import type { Board, BoardMember, TaskCard as TaskCardModel } from '../../types/index.js'
-
 export interface KanbanBoardProps {
-  board: Board
+  /** Колонки с задачами — единственные данные, нужные доске для рендера. */
+  columns: BoardColumnModel[]
   disabled?: boolean
   /** Read-only режим публичной доски: без drag-and-drop, добавления и открытия. */
   readOnly?: boolean
@@ -35,7 +36,7 @@ export interface KanbanBoardProps {
  * кнопкам на карточке.
  */
 export function KanbanBoard({
-  board,
+  columns,
   disabled = false,
   readOnly = false,
   members,
@@ -51,11 +52,11 @@ export function KanbanBoard({
     useSensor(KeyboardSensor),
   )
 
-  const orderedColumns = useMemo(() => [...board.columns].sort((a, b) => a.order - b.order), [board.columns])
+  const orderedColumns = useMemo(() => [...columns].sort((a, b) => a.order - b.order), [columns])
 
   const handleDragStart = (event: DragStartEvent) => {
     const taskId = String(event.active.id)
-    const found = board.columns.flatMap((column) => column.tasks).find((task) => task.id === taskId)
+    const found = columns.flatMap((column) => column.tasks).find((task) => task.id === taskId)
 
     setActiveTask(found ?? null)
   }

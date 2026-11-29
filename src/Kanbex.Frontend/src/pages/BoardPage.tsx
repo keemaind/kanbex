@@ -1,7 +1,24 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import { Link, useNavigate, useParams } from 'react-router'
 
+import { useAuth } from '@/features/auth'
+import {
+  BoardSettingsDialog,
+  ColumnManagerDialog,
+  KanbanBoard,
+  TagManagerDialog,
+  TaskCreateDialog,
+  TaskEditDialog,
+  getBoardProgress,
+  isValidBoardId,
+  pluralize,
+  useBoard,
+  useBoardActions,
+  useBoardDialogs,
+  useBoardMembers,
+} from '@/features/boards'
+import { ArrowBackIcon, FolderIcon, MoreIcon, PlusIcon } from '@/shared/ui'
 import {
   AppButton,
   AppDialog,
@@ -13,97 +30,22 @@ import {
   StatusBadge,
 } from '@kanbex/ui'
 
-import { ArrowBackIcon, FolderIcon, MoreIcon, PlusIcon } from '../app/icons.js'
-import { useAuth } from '../features/auth/AuthProvider.js'
-import {
-  BoardSettingsDialog,
-  ColumnManagerDialog,
-  KanbanBoard,
-  TagManagerDialog,
-  TaskCreateDialog,
-  TaskEditDialog,
-  getBoardProgress,
-  pluralize,
-  useBoard,
-} from '../features/boards/index.js'
-import { fetchBoardMembers } from '../services/boardsApi.js'
-
-import type { NewTaskInput, TaskEditValues } from '../features/boards/index.js'
-import type { BoardMember } from '../types/index.js'
-import type { Tag } from '../types/index.js'
-import type { TaskCard as TaskCardModel } from '../types/index.js'
-
-const boardIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 type SaveTone = 'info' | 'danger' | 'warning' | 'success'
 
 /**
  * Рабочая область проекта: шапка с прогрессом, панель создания задачи
- * и канбан-доска. Идентификатор, существование и доступ проверяются API.
+ * и канбан-доска. Данные и операции живут в useBoard/useBoardActions,
+ * состояние диалогов — в useBoardDialogs.
  */
 export function BoardPage() {
   const { boardId = '' } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
-  const {
-    board,
-    role,
-    loading,
-    error,
-    saveError,
-    saving,
-    dirty,
-    conflict,
-    lastMove,
-    moveTask,
-    addTask,
-    updateTask,
-    deleteTask,
-    clearTasks,
-    updateBoard,
-    replaceColumns,
-    setVisibility,
-    updateTaskMeta,
-    reset,
-    save,
-    reload,
-    overwrite,
-  } = useBoard(boardId)
-  const [editTaskId, setEditTaskId] = useState<string | null>(null)
-  const [taskToDelete, setTaskToDelete] = useState<TaskCardModel | null>(null)
-  const [createColumnId, setCreateColumnId] = useState<string | null>(null)
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  const [columnsOpen, setColumnsOpen] = useState(false)
-  const [tagsOpen, setTagsOpen] = useState(false)
-  const [resetOpen, setResetOpen] = useState(false)
-  const [clearOpen, setClearOpen] = useState(false)
-  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
-  const [members, setMembers] = useState<BoardMember[]>([])
-
-  /** (Пере)загружает участников доски. Вызывается при монтировании и при
-   *  закрытии настроек: там участники добавляются в собственном состоянии
-   *  секции, и без перезагрузки селекторы исполнителя показывали старый
-   *  список без нового участника. */
-  const refreshMembers = useCallback(() => {
-    if (!boardIdPattern.test(boardId)) return
-
-    let active = true
-
-    fetchBoardMembers(boardId)
-      .then((list) => {
-        if (active) setMembers(list)
-      })
-      .catch(() => {
-        // Без участников достаточно пустого списка исполнителя.
-        if (active) setMembers([])
-      })
-
-    return () => {
-      active = false
-    }
-  }, [boardId])
-
-  useEffect(() => refreshMembers(), [refreshMembers])
+  const boardState = useBoard(boardId)
+  const { board, role, loading, error, saveError, saving, dirty, conflict, lastMove, save } = boardState
+  const { members, refreshMembers } = useBoardMembers(boardId)
+  const dialogs = useBoardDialogs()
+  const actions = useBoardActions(boardState, dialogs, refreshMembers)
 
   useEffect(() => {
     if (!dirty) return
@@ -118,7 +60,7 @@ export function BoardPage() {
     return () => window.removeEventListener('beforeunload', handler)
   }, [dirty])
 
-  if (!boardIdPattern.test(boardId)) {
+  if (!isValidBoardId(boardId)) {
     return (
       <div className="kb-page">
         <EmptyState
@@ -156,14 +98,14 @@ export function BoardPage() {
   const progress = getBoardProgress(board)
   const quickAddColumn = [...board.columns].sort((a, b) => a.order - b.order)[0] ?? null
   const wipRejection = lastMove?.rejection === 'wip-limit'
-  const createColumn = createColumnId
-    ? board.columns.find((column) => column.id === createColumnId) ?? null
+  const createColumn = dialogs.createColumnId
+    ? board.columns.find((column) => column.id === dialogs.createColumnId) ?? null
     : null
-  const editingTask = editTaskId
-    ? board.columns.flatMap((column) => column.tasks).find((task) => task.id === editTaskId) ?? null
+  const editingTask = dialogs.editTaskId
+    ? board.columns.flatMap((column) => column.tasks).find((task) => task.id === dialogs.editTaskId) ?? null
     : null
-  const editingTaskColumn = editTaskId
-    ? board.columns.find((column) => column.tasks.some((task) => task.id === editTaskId)) ?? null
+  const editingTaskColumn = dialogs.editTaskId
+    ? board.columns.find((column) => column.tasks.some((task) => task.id === dialogs.editTaskId)) ?? null
     : null
 
   const saveTone: SaveTone = saving
@@ -182,65 +124,6 @@ export function BoardPage() {
         : dirty
           ? 'Есть изменения'
           : 'Сохранено'
-
-  const handleCreateTask = (input: NewTaskInput) => {
-    if (!createColumnId) return
-
-    const result = addTask(createColumnId, input)
-
-    setCreateColumnId(null)
-    if (!result) return
-
-    if (result.rejection === 'wip-limit') {
-      setNotice({ tone: 'danger', text: 'Задача не добавлена: в колонке достигнут WIP-лимит.' })
-
-      return
-    }
-
-    if (!result.task) {
-      setNotice({ tone: 'danger', text: 'Задача не добавлена: проверьте название и выбранную колонку.' })
-
-      return
-    }
-
-    setNotice({ tone: 'success', text: `Задача «${result.task.title}» добавлена.` })
-  }
-
-  const handleEditTask = (values: TaskEditValues) => {
-    if (!editingTask) return
-
-    updateTask(editingTask.id, values)
-    setEditTaskId(null)
-    setNotice({ tone: 'success', text: 'Карточка обновлена.' })
-  }
-
-  /** Переименование или смена цвета тега: обновляем его на всех карточках. */
-  const handleTagUpdated = (tag: Tag) => {
-    if (!board) return
-
-    board.columns
-      .flatMap((column) => column.tasks)
-      .forEach((task) => {
-        if (task.tags?.some((item) => item.id === tag.id)) {
-          updateTaskMeta(task.id, {
-            tags: task.tags.map((item) => (item.id === tag.id ? tag : item)),
-          })
-        }
-      })
-  }
-
-  /** Удаление тега: снимаем его со всех карточек локально. */
-  const handleTagDeleted = (tagId: string) => {
-    if (!board) return
-
-    board.columns
-      .flatMap((column) => column.tasks)
-      .forEach((task) => {
-        if (task.tags?.some((item) => item.id === tagId)) {
-          updateTaskMeta(task.id, { tags: task.tags.filter((item) => item.id !== tagId) })
-        }
-      })
-  }
 
   return (
     <div className="kb-workspace">
@@ -293,11 +176,11 @@ export function BoardPage() {
             >
               Сохранить
             </AppMenuItem>
-            <AppMenuItem disabled={saving || progress.total === 0} onClick={() => setClearOpen(true)}>
+            <AppMenuItem disabled={saving || progress.total === 0} onClick={() => dialogs.setClearOpen(true)}>
               Очистить задачи
             </AppMenuItem>
             {isCreator ? (
-              <AppMenuItem disabled={saving} onClick={() => setResetOpen(true)}>
+              <AppMenuItem disabled={saving} onClick={() => dialogs.setResetOpen(true)}>
                 Сбросить доску
               </AppMenuItem>
             ) : null}
@@ -313,42 +196,39 @@ export function BoardPage() {
           startIcon={<PlusIcon />}
           disabled={quickAddColumn === null}
           title={quickAddColumn ? 'Добавить задачу в первую колонку' : 'Сначала добавьте колонку'}
-          onClick={() => quickAddColumn && setCreateColumnId(quickAddColumn.id)}
+          onClick={() => quickAddColumn && dialogs.setCreateColumnId(quickAddColumn.id)}
         >
           Добавить задачу
         </AppButton>
         {isCreator ? (
-          <AppButton variant="outlined" size="sm" onClick={() => setSettingsOpen(true)}>
+          <AppButton variant="outlined" size="sm" onClick={() => dialogs.setSettingsOpen(true)}>
             Настройки проекта
           </AppButton>
         ) : null}
-        <AppButton variant="outlined" size="sm" onClick={() => setColumnsOpen(true)}>
+        <AppButton variant="outlined" size="sm" onClick={() => dialogs.setColumnsOpen(true)}>
           Настройки колонок
         </AppButton>
         {isCreator ? (
-          <AppButton variant="outlined" size="sm" onClick={() => setTagsOpen(true)}>
+          <AppButton variant="outlined" size="sm" onClick={() => dialogs.setTagsOpen(true)}>
             Теги
           </AppButton>
         ) : null}
       </div>
 
       <KanbanBoard
-        board={board}
+        columns={board.columns}
         members={members}
         currentUserId={user?.id ?? null}
-        onMoveTask={(taskId, targetColumnId) => {
-          setNotice(null)
-          moveTask(taskId, targetColumnId)
-        }}
-        onOpenTask={(task) => setEditTaskId(task.id)}
-        onCreateTask={(columnId) => setCreateColumnId(columnId)}
+        onMoveTask={actions.moveTask}
+        onOpenTask={(task) => dialogs.setEditTaskId(task.id)}
+        onCreateTask={(columnId) => dialogs.setCreateColumnId(columnId)}
       />
 
       {saveError ? <StatusBadge tone="danger" withDot>{saveError}</StatusBadge> : null}
       <div className="kb-board__feedback" role="status" aria-live="polite">
-        {notice ? (
-          <StatusBadge tone={notice.tone} withDot>
-            {notice.text}
+        {dialogs.notice ? (
+          <StatusBadge tone={dialogs.notice.tone} withDot>
+            {dialogs.notice.text}
           </StatusBadge>
         ) : wipRejection ? (
           <StatusBadge tone="danger" withDot>
@@ -374,77 +254,54 @@ export function BoardPage() {
           members={members}
           currentUserId={user?.id ?? null}
           isCreator={isCreator}
-          onCommentCountChange={(count) => updateTaskMeta(editingTask.id, { commentCount: count })}
-          onTagsChange={(tags) => updateTaskMeta(editingTask.id, { tags })}
-          onSave={handleEditTask}
+          onCommentCountChange={(count) => boardState.updateTaskMeta(editingTask.id, { commentCount: count })}
+          onTagsChange={(tags) => boardState.updateTaskMeta(editingTask.id, { tags })}
+          onSave={actions.editTask}
           onDelete={() => {
-            setTaskToDelete(editingTask)
-            setEditTaskId(null)
+            dialogs.setTaskToDelete(editingTask)
+            dialogs.setEditTaskId(null)
           }}
-          onCancel={() => setEditTaskId(null)}
+          onCancel={() => dialogs.setEditTaskId(null)}
         />
       ) : null}
 
       <AppDialog
-        open={taskToDelete !== null}
+        open={dialogs.taskToDelete !== null}
         title="Удалить карточку?"
-        description={taskToDelete ? `Карточка «${taskToDelete.title}» будет удалена.` : undefined}
+        description={dialogs.taskToDelete ? `Карточка «${dialogs.taskToDelete.title}» будет удалена.` : undefined}
         confirmLabel="Удалить"
-        onConfirm={() => {
-          if (taskToDelete) {
-            deleteTask(taskToDelete.id)
-            setTaskToDelete(null)
-            setNotice({ tone: 'success', text: 'Карточка удалена.' })
-          }
-        }}
-        onCancel={() => setTaskToDelete(null)}
+        onConfirm={actions.confirmDeleteTask}
+        onCancel={() => dialogs.setTaskToDelete(null)}
       />
 
-      {settingsOpen ? (
+      {dialogs.settingsOpen ? (
         <BoardSettingsDialog
           board={board}
-          onSave={(values) => {
-            updateBoard(values)
-            setSettingsOpen(false)
-            setNotice({ tone: 'success', text: 'Настройки доски обновлены.' })
-          }}
-          onVisibilityChange={async (isPublic) => {
-            await setVisibility(isPublic)
-            setNotice({
-              tone: 'success',
-              text: isPublic ? 'Доска опубликована.' : 'Публичный доступ отключён.',
-            })
-          }}
-          onClose={() => {
-            setSettingsOpen(false)
-            refreshMembers()
-          }}
+          onSave={actions.saveSettings}
+          onVisibilityChange={actions.changeVisibility}
+          onClose={actions.closeSettings}
         />
       ) : null}
 
-      {tagsOpen ? (
+      {dialogs.tagsOpen ? (
         <TagManagerDialog
           boardId={board.id}
-          onTagUpdated={handleTagUpdated}
-          onTagDeleted={handleTagDeleted}
-          onClose={() => setTagsOpen(false)}
+          onTagUpdated={actions.tagUpdated}
+          onTagDeleted={actions.tagDeleted}
+          onClose={() => dialogs.setTagsOpen(false)}
         />
       ) : null}
 
-      {columnsOpen ? (
+      {dialogs.columnsOpen ? (
         <ColumnManagerDialog
           columns={board.columns}
-          onApply={(columns) => {
-            replaceColumns(columns)
-            setColumnsOpen(false)
-            setNotice({ tone: 'success', text: 'Колонки обновлены.' })
-          }}
-          onCancel={() => setColumnsOpen(false)}
+          onApply={actions.applyColumns}
+          onCancel={() => dialogs.setColumnsOpen(false)}
         />
       ) : null}
 
       <AppDialog
-        open={clearOpen}
+        open={dialogs.clearOpen}
         title="Удалить все задачи?"
         description={`С доски исчезнут ${progress.total} ${pluralize(progress.total, [
           'карточка',
@@ -452,29 +309,17 @@ export function BoardPage() {
           'карточек',
         ])}. Колонки и WIP-лимиты останутся. Отменить действие нельзя.`}
         confirmLabel="Удалить все"
-        onConfirm={() => {
-          setClearOpen(false)
-          const cleared = clearTasks()
-
-          setNotice({ tone: 'success', text: `Удалено карточек: ${cleared}.` })
-        }}
-        onCancel={() => setClearOpen(false)}
+        onConfirm={actions.confirmClearTasks}
+        onCancel={() => dialogs.setClearOpen(false)}
       />
 
       <AppDialog
-        open={resetOpen}
+        open={dialogs.resetOpen}
         title="Сбросить доску?"
         description="Все карточки и изменения будут заменены начальным учебным набором. Отменить это действие нельзя."
         confirmLabel="Сбросить"
-        onConfirm={() => {
-          setResetOpen(false)
-          void reset()
-            .then(() => setNotice({ tone: 'success', text: 'Доска восстановлена в начальном состоянии.' }))
-            .catch((cause: unknown) => {
-              setNotice({ tone: 'danger', text: cause instanceof Error ? cause.message : 'Не удалось сбросить доску.' })
-            })
-        }}
-        onCancel={() => setResetOpen(false)}
+        onConfirm={actions.confirmReset}
+        onCancel={() => dialogs.setResetOpen(false)}
       />
 
       <AppDialog
@@ -484,26 +329,10 @@ export function BoardPage() {
         confirmLabel="Загрузить актуальную"
         cancelLabel={null}
         busy={saving}
-        onConfirm={() => {
-          void reload()
-            .then(() => setNotice({ tone: 'success', text: 'Загружена актуальная версия доски.' }))
-            .catch((cause: unknown) => {
-              setNotice({ tone: 'danger', text: cause instanceof Error ? cause.message : 'Не удалось загрузить доску.' })
-            })
-        }}
+        onConfirm={actions.reloadLatest}
         onCancel={() => undefined}
       >
-        <AppButton
-          variant="tonal"
-          disabled={saving}
-          onClick={() => {
-            void overwrite()
-              .then(() => setNotice({ tone: 'success', text: 'Изменения сохранены поверх актуальной версии.' }))
-              .catch((cause: unknown) => {
-                setNotice({ tone: 'danger', text: cause instanceof Error ? cause.message : 'Не удалось сохранить доску.' })
-              })
-          }}
-        >
+        <AppButton variant="tonal" disabled={saving} onClick={actions.overwriteLatest}>
           Сохранить мои изменения поверх
         </AppButton>
       </AppDialog>
@@ -512,8 +341,8 @@ export function BoardPage() {
         <TaskCreateDialog
           columnTitle={createColumn.title}
           members={members}
-          onCreate={handleCreateTask}
-          onCancel={() => setCreateColumnId(null)}
+          onCreate={actions.createTask}
+          onCancel={() => dialogs.setCreateColumnId(null)}
         />
       ) : null}
     </div>

@@ -1,9 +1,7 @@
 import { useState } from 'react'
 
+import { PersonalizationCard, accentPresets, useThemeSettings } from '@/features/theme'
 import { AppOption, AppSelect } from '@kanbex/ui'
-
-import { PersonalizationCard } from '../app/PersonalizationCard.js'
-import { accentPresets, useThemeSettings } from '../app/themeSettings.js'
 
 /** Страница настроек: персонализация оформления и язык интерфейса. */
 export function SettingsPage() {

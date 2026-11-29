@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
+import type { BoardColumn as BoardColumnModel, BoardMember, Tag, TaskCard, TaskPriority } from '@/shared/types'
 import { AppButton, AppDatePickerField, AppDialog, AppOption, AppSelect, AppTextField } from '@kanbex/ui'
 
 import { TagPicker } from './TagPicker.js'
 import { TaskComments } from './TaskComments.js'
 import { fromApiDate, toApiDate } from './taskDates.js'
 import { TaskHistory } from './TaskHistory.js'
-
-import type { BoardColumn as BoardColumnModel, BoardMember, Tag, TaskCard, TaskPriority } from '../../types/index.js'
 
 export interface TaskEditValues {
   title: string

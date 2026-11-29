@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { createBoard, deleteBoard, fetchBoards } from '../../services/boardsApi.js'
-
-import type { BoardSummary, ProjectInput } from '../../types/index.js'
+import { createBoard, deleteBoard, fetchBoards } from '@/shared/api'
+import type { BoardSummary, ProjectInput } from '@/shared/types'
 
 export interface UseProjectsResult {
   projects: BoardSummary[]

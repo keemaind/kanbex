@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
 
+import { describeApiError } from '@/shared/api'
+import { createTag, deleteTag, fetchTags, updateTag } from '@/shared/api'
+import type { Tag } from '@/shared/types'
 import { AppButton, AppDialog, AppTextField, LoadingState } from '@kanbex/ui'
 
 import { TagColorPicker } from './TagColorPicker.js'
-import { describeApiError } from '../../services/api.js'
-import { createTag, deleteTag, fetchTags, updateTag } from '../../services/boardsApi.js'
-
-import type { Tag } from '../../types/index.js'
 
 export interface TagManagerDialogProps {
   boardId: string

@@ -2,13 +2,11 @@ import { useState } from 'react'
 
 import { Link, useNavigate } from 'react-router'
 
+import { LoginForm, useAuth } from '@/features/auth'
+import { describeApiError } from '@/shared/api'
+import type { LoginRequest } from '@/shared/types'
+import { ExpressiveShape } from '@/shared/ui'
 import { KanbexLogo, StatusBadge } from '@kanbex/ui'
-
-import { ExpressiveShape } from '../app/expressiveShapes.js'
-import { LoginForm, useAuth } from '../features/auth/index.js'
-import { describeApiError } from '../services/api.js'
-
-import type { LoginRequest } from '../types/index.js'
 
 /**
  * Страница входа: брендовая панель слева и форма справа. Форма обращается

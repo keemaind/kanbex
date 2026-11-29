@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
+import type { LoginRequest } from '@/shared/types'
+import { EyeIcon, EyeOffIcon } from '@/shared/ui'
 import { AppButton, AppIconButton, AppTextField } from '@kanbex/ui'
-
-import { EyeIcon, EyeOffIcon } from '../../app/icons.js'
-
-import type { LoginRequest } from '../../types/index.js'
 
 export interface LoginFormProps {
   onSubmit: (request: LoginRequest) => Promise<void>

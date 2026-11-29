@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
+import type { ProjectInput } from '@/shared/types'
 import { AppDialog, AppTextField } from '@kanbex/ui'
-
-import type { ProjectInput } from '../../types/index.js'
 
 export interface ProjectCreateDialogProps {
   onCreate: (input: ProjectInput) => void

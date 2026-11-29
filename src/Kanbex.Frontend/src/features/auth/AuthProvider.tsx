@@ -1,9 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { fetchCurrentUser, login as loginRequest, logout as logoutRequest, register as registerRequest } from '../../services/authApi.js'
-
-import type { CurrentUser, LoginRequest, RegisterRequest } from '../../types/index.js'
+import { fetchCurrentUser, login as loginRequest, logout as logoutRequest, register as registerRequest } from '@/shared/api'
+import type { CurrentUser, LoginRequest, RegisterRequest } from '@/shared/types'
 
 /**
  * Контекст серверной cookie-сессии.

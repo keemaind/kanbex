@@ -2,18 +2,16 @@ import type { CSSProperties } from 'react'
 
 import { useDraggable } from '@dnd-kit/core'
 
-import { StatusBadge } from '@kanbex/ui'
-import type { BadgeTone } from '@kanbex/ui'
-
-import { getInitials } from '../../app/avatar.js'
-import { CalendarIcon, CheckIcon, DragIndicatorIcon, NoteIcon } from '../../app/icons.js'
-
+import { getInitials } from '@/shared/lib'
 import type {
   BoardColumn as BoardColumnModel,
   BoardMember,
   TaskCard as TaskCardModel,
   TaskPriority,
-} from '../../types/index.js'
+} from '@/shared/types'
+import { CalendarIcon, CheckIcon, DragIndicatorIcon, NoteIcon } from '@/shared/ui'
+import { StatusBadge } from '@kanbex/ui'
+import type { BadgeTone } from '@kanbex/ui'
 
 export interface TaskCardProps {
   task: TaskCardModel

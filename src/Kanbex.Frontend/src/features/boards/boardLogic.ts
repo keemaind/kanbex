@@ -1,4 +1,4 @@
-import type { Board, BoardColumn, TaskCard, TaskPriority, WipState } from '../../types/index.js'
+import type { Board, BoardColumn, TaskCard, TaskPriority, WipState } from '@/shared/types'
 
 /** Поля новой задачи, которые заполняет пользователь в диалоге. */
 export interface NewTaskInput {

@@ -2,12 +2,10 @@ import { useState } from 'react'
 
 import { Link, useNavigate } from 'react-router'
 
+import { RegisterForm, useAuth } from '@/features/auth'
+import { describeApiError } from '@/shared/api'
+import type { RegisterRequest } from '@/shared/types'
 import { KanbexLogo } from '@kanbex/ui'
-
-import { RegisterForm, useAuth } from '../features/auth/index.js'
-import { describeApiError } from '../services/api.js'
-
-import type { RegisterRequest } from '../types/index.js'
 
 /**
  * Страница регистрации. `POST /api/auth/register` создаёт учётную запись

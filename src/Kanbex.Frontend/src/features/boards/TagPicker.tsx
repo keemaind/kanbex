@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
 
+import { describeApiError } from '@/shared/api'
+import { createTag, fetchTags, setTaskTags } from '@/shared/api'
+import type { Tag, TaskCard } from '@/shared/types'
 import { AppButton, AppTextField, LoadingState } from '@kanbex/ui'
 
 import { TagColorPicker } from './TagColorPicker.js'
-import { describeApiError } from '../../services/api.js'
-import { createTag, fetchTags, setTaskTags } from '../../services/boardsApi.js'
-
-import type { Tag, TaskCard } from '../../types/index.js'
 
 export interface TagPickerProps {
   boardId: string

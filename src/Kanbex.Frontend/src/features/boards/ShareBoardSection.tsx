@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import { describeApiError } from '@/shared/api'
 import { AppButton, AppSwitch, StatusBadge } from '@kanbex/ui'
-
-import { describeApiError } from '../../services/api.js'
 
 export interface ShareBoardSectionProps {
   boardId: string

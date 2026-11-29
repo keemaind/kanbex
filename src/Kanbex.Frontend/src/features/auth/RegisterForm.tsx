@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
+import type { RegisterRequest } from '@/shared/types'
 import { AppButton, AppTextField } from '@kanbex/ui'
-
-import type { RegisterRequest } from '../../types/index.js'
 
 export interface RegisterFormProps {
   onSubmit: (request: RegisterRequest) => Promise<void>

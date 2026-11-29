@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 
+import { describeApiError } from '@/shared/api'
+import { addBoardMember, fetchBoardMembers, removeBoardMember } from '@/shared/api'
+import type { BoardMember, ProjectRole } from '@/shared/types'
 import { AppButton, AppTextField, LoadingState, StatusBadge } from '@kanbex/ui'
-
-import { describeApiError } from '../../services/api.js'
-import { addBoardMember, fetchBoardMembers, removeBoardMember } from '../../services/boardsApi.js'
-
-import type { BoardMember, ProjectRole } from '../../types/index.js'
 
 export interface BoardMembersSectionProps {
   boardId: string

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { GitHubIcon } from '../app/icons.js'
+import { GitHubIcon } from '@/shared/ui'
 
 const repositoryUrl = 'https://github.com/keemaind/kanbex'
 

@@ -2,9 +2,8 @@ import type { ReactNode } from 'react'
 
 import { Navigate, useLocation } from 'react-router'
 
+import { useAuth } from '@/features/auth'
 import { LoadingState } from '@kanbex/ui'
-
-import { useAuth } from '../features/auth/index.js'
 
 /**
  * Клиентский guard навигации. Перенаправляет на `/login`, сохраняя исходный

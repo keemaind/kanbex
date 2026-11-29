@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { ApiError } from '@/shared/api'
+import { fetchBoard, resetBoard, saveBoard, setBoardVisibility } from '@/shared/api'
+import type { Board, BoardColumn, ProjectRole, Tag, TaskCard } from '@/shared/types'
+
 import {
   addTaskToColumn,
   clearAllTasksFromBoard,
@@ -11,10 +15,6 @@ import {
   type MoveTaskResult,
   type NewTaskInput,
 } from './boardLogic.js'
-import { ApiError } from '../../services/api.js'
-import { fetchBoard, resetBoard, saveBoard, setBoardVisibility } from '../../services/boardsApi.js'
-
-import type { Board, BoardColumn, ProjectRole, Tag, TaskCard } from '../../types/index.js'
 
 const AUTOSAVE_DELAY_MS = 900
 

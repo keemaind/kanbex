@@ -2,16 +2,22 @@ import { useState, type ReactNode } from 'react'
 
 import { Link, useNavigate } from 'react-router'
 
+import { useAuth } from '@/features/auth'
+import { ProjectCreateDialog, ProjectRow, boardTemplates, useProjects } from '@/features/boards'
+import { describeApiError } from '@/shared/api'
+import { createBoardFromTemplate } from '@/shared/api'
+import type { BoardSummary, ProjectInput } from '@/shared/types'
+import {
+  ArrowForwardIcon,
+  CodeIcon,
+  ExpressiveShape,
+  GroupsIcon,
+  PersonIcon,
+  PlusIcon,
+  SchoolIcon,
+  type ExpressiveShapeName,
+} from '@/shared/ui'
 import { AppButton, AppDialog, EmptyState, LoadingState, StatusBadge } from '@kanbex/ui'
-
-import { ExpressiveShape, type ExpressiveShapeName } from '../app/expressiveShapes.js'
-import { ArrowForwardIcon, CodeIcon, GroupsIcon, PersonIcon, PlusIcon, SchoolIcon } from '../app/icons.js'
-import { useAuth } from '../features/auth/index.js'
-import { ProjectCreateDialog, ProjectRow, boardTemplates, useProjects } from '../features/boards/index.js'
-import { describeApiError } from '../services/api.js'
-import { createBoardFromTemplate } from '../services/boardsApi.js'
-
-import type { BoardSummary, ProjectInput } from '../types/index.js'
 
 const templateIcons: Record<string, ReactNode> = {
   student: <SchoolIcon />,

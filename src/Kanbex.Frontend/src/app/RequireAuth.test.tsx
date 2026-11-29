@@ -5,14 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 
-import { RequireAuth } from './RequireAuth.js'
-import { AuthProvider, useAuth } from '../features/auth/AuthProvider.js'
-import * as authApi from '../services/authApi.js'
+import { AuthProvider, useAuth } from '@/features/auth'
+import * as authApi from '@/shared/api'
+import type { CurrentUser } from '@/shared/types'
 
-import type { CurrentUser } from '../types/index.js'
+import { RequireAuth } from './RequireAuth.js'
+
 import type { Root } from 'react-dom/client'
 
-jest.mock('../services/authApi.js', () => ({
+jest.mock('@/shared/api', () => ({
   fetchCurrentUser: jest.fn(),
   login: jest.fn(),
   register: jest.fn(),

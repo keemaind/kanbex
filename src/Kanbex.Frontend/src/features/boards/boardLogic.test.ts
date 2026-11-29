@@ -1,5 +1,7 @@
 import { describe, expect, it } from '@jest/globals'
 
+import type { Board, BoardColumn, TaskCard } from '@/shared/types'
+
 import {
   addTaskToColumn,
   canAcceptTask,
@@ -15,8 +17,6 @@ import {
   replaceColumnsInBoard,
   updateTaskInBoard,
 } from './boardLogic.js'
-
-import type { Board, BoardColumn, TaskCard } from '../../types/index.js'
 
 function task(id: string, order = 0): TaskCard {
   return {

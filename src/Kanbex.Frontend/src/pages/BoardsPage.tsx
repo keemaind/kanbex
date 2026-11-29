@@ -1,12 +1,10 @@
 import { useState } from 'react'
 
+import { ProjectCreateDialog, ProjectRow, pluralize, useProjects } from '@/features/boards'
+import { describeApiError } from '@/shared/api'
+import type { BoardSummary, ProjectInput } from '@/shared/types'
+import { PlusIcon } from '@/shared/ui'
 import { AppButton, AppDialog, AppSearchBar, EmptyState, LoadingState, StatusBadge } from '@kanbex/ui'
-
-import { PlusIcon } from '../app/icons.js'
-import { ProjectCreateDialog, ProjectRow, pluralize, useProjects } from '../features/boards/index.js'
-import { describeApiError } from '../services/api.js'
-
-import type { BoardSummary, ProjectInput } from '../types/index.js'
 
 /**
  * Окно проектов в оболочке главного меню: поиск, создание и удаление

@@ -1,6 +1,3 @@
-import { getAntiforgeryToken, resetAntiforgeryToken } from './antiforgery.js'
-import { toApiError } from './api.js'
-
 import type {
   Board,
   BoardMember,
@@ -9,7 +6,10 @@ import type {
   PublicBoard,
   Tag,
   TaskHistoryEntry,
-} from '../types/index.js'
+} from '@/shared/types'
+
+import { getAntiforgeryToken, resetAntiforgeryToken } from './antiforgery.js'
+import { toApiError } from './api.js'
 
 export type { ApiProblem } from './api.js'
 

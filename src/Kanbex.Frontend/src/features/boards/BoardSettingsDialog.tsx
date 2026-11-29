@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
+import type { Board } from '@/shared/types'
 import { AppDialog, AppTextField } from '@kanbex/ui'
 
 import { BoardMembersSection } from './BoardMembersSection.js'
 import { ShareBoardSection } from './ShareBoardSection.js'
-
-import type { Board } from '../../types/index.js'
 
 export interface BoardDetailsValues {
   title: string

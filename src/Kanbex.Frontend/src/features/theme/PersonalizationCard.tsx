@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 
+import { CheckIcon, EditIcon, PlusIcon } from '@/shared/ui'
 import {
   AppCarousel,
   AppCarouselItem,
@@ -10,7 +11,6 @@ import {
 } from '@kanbex/ui'
 
 import { accentPresets, useThemeSettings } from './themeSettings.js'
-import { CheckIcon, EditIcon, PlusIcon } from '../app/icons.js'
 
 /** Роли, которые наглядно показывают, как перекрасится интерфейс:
  *  акцент (кнопки и ссылки), чипы и подложки контейнеров. */

@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
+import { describeApiError } from '@/shared/api'
+import { createComment, deleteComment, fetchComments } from '@/shared/api'
+import type { Comment } from '@/shared/types'
 import { AppButton, AppTextField, LoadingState } from '@kanbex/ui'
-
-import { describeApiError } from '../../services/api.js'
-import { createComment, deleteComment, fetchComments } from '../../services/boardsApi.js'
-
-import type { Comment } from '../../types/index.js'
 
 export interface TaskCommentsProps {
   boardId: string

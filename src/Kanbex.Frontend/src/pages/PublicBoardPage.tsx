@@ -2,13 +2,10 @@ import { useEffect, useState } from 'react'
 
 import { Link, useNavigate, useParams } from 'react-router'
 
+import { KanbanBoard } from '@/features/boards'
+import { describeApiError, fetchPublicBoard } from '@/shared/api'
+import type { PublicBoard } from '@/shared/types'
 import { EmptyState, LoadingState, StatusBadge } from '@kanbex/ui'
-
-import { KanbanBoard } from '../features/boards/index.js'
-import { describeApiError } from '../services/api.js'
-import { fetchPublicBoard } from '../services/boardsApi.js'
-
-import type { Board, PublicBoard } from '../types/index.js'
 
 /**
  * Публичная read-only доска для `/share/{id}`. Не требует входа: данные
@@ -72,16 +69,6 @@ export function PublicBoardPage() {
     )
   }
 
-  const boardView: Board = {
-    id: board.id,
-    title: board.title,
-    description: board.description,
-    version: 0,
-    role: 'member',
-    isPublic: true,
-    columns: board.columns,
-  }
-
   return (
     <div className="kb-public">
       <header className="kb-public__header">
@@ -96,7 +83,7 @@ export function PublicBoardPage() {
       </header>
 
       <KanbanBoard
-        board={boardView}
+        columns={board.columns}
         readOnly
         onMoveTask={() => undefined}
         onOpenTask={() => undefined}

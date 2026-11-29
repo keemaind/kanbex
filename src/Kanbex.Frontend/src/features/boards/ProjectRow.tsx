@@ -1,11 +1,10 @@
 import { Link, useNavigate } from 'react-router'
 
+import type { BoardSummary, ProjectRole } from '@/shared/types'
+import { ClockIcon, FolderIcon, MoreIcon } from '@/shared/ui'
 import { AppIconButton, AppLinearProgress, AppMenu, AppMenuItem, StatusBadge } from '@kanbex/ui'
 
 import { describeUpdatedAt, getProjectProgress } from './projectSummary.js'
-import { ClockIcon, FolderIcon, MoreIcon } from '../../app/icons.js'
-
-import type { BoardSummary, ProjectRole } from '../../types/index.js'
 
 export interface ProjectRowProps {
   project: BoardSummary

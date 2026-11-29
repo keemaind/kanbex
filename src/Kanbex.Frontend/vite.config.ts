@@ -11,6 +11,11 @@ const programVersion = /<Version>([^<]+)<\/Version>/.exec(buildProps)?.[1] ?? '0
 
 export default defineConfig(({ command }) => ({
   root: fileURLToPath(new URL('.', import.meta.url)),
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
   // Production-ассеты раздаёт ASP.NET Core из wwwroot/app; dev живёт на /.
   base: command === 'build' ? '/app/' : '/',
   plugins: [react()],
