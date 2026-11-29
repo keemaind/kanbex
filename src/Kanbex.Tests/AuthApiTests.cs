@@ -147,6 +147,55 @@ public sealed class AuthApiTests : IClassFixture<KanbexApiFactory>
     }
 
     [Fact]
+    public async Task AntiforgeryLifecycle_LoginLogout_RequireFreshTokenForMutatingRequests()
+    {
+        using var client = CreateClient();
+        var anonymousToken = await GetAntiforgeryTokenAsync(client);
+
+        var loginResponse = await PostJsonAsync(
+            client,
+            "/api/auth/login",
+            new { email = DemoEmail, password = DemoPassword },
+            anonymousToken);
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+
+        // Токен привязан к identity: анонимный токен после входа устаревает.
+        var staleCreate = await PostJsonAsync(
+            client,
+            "/api/boards",
+            new { title = "Stale token board", description = "" },
+            anonymousToken);
+        Assert.Equal(HttpStatusCode.BadRequest, staleCreate.StatusCode);
+
+        var freshToken = await GetAntiforgeryTokenAsync(client);
+        var createResponse = await PostJsonAsync(
+            client,
+            "/api/boards",
+            new { title = "Fresh token board", description = "" },
+            freshToken);
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+
+        var logoutResponse = await PostJsonAsync(client, "/api/auth/logout", body: null, freshToken);
+        Assert.Equal(HttpStatusCode.NoContent, logoutResponse.StatusCode);
+
+        // После выхода токен авторизованного пользователя тоже устаревает.
+        var staleRegister = await PostJsonAsync(
+            client,
+            "/api/auth/register",
+            new { displayName = "После выхода", email = $"after-logout-{Guid.NewGuid():N}@kanbex.local", password = DemoPassword },
+            freshToken);
+        Assert.Equal(HttpStatusCode.BadRequest, staleRegister.StatusCode);
+
+        var postLogoutToken = await GetAntiforgeryTokenAsync(client);
+        var registerResponse = await PostJsonAsync(
+            client,
+            "/api/auth/register",
+            new { displayName = "После выхода", email = $"after-logout-{Guid.NewGuid():N}@kanbex.local", password = DemoPassword },
+            postLogoutToken);
+        Assert.Equal(HttpStatusCode.Created, registerResponse.StatusCode);
+    }
+
+    [Fact]
     public async Task Logout_ClearsCookieSession()
     {
         using var client = CreateClient();
