@@ -9,10 +9,10 @@
 
 # Frontend dependencies and generated files
 **/node_modules/
-**/ReactApp/dist/
+**/Kanbex.Frontend/dist/
 **/coverage/
 **/*.tsbuildinfo
-**/wwwroot/ReactApp/
+**/wwwroot/app/
 **/wwwroot/uploads/
 
 # Local environment and secrets

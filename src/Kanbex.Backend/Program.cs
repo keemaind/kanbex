@@ -9,7 +9,6 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using ViteDotNet;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -102,7 +101,7 @@ builder.Services.AddControllersWithViews(options => options.Filters.AddService<A
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(
         new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
 builder.Services.AddAuthorization();
-builder.Services.AddViteIntegration(builder.Configuration);
+builder.Services.AddSingleton<ViteAssets>();
 
 var app = builder.Build();
 

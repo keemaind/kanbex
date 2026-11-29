@@ -1,3 +1,4 @@
+@inject Kanbex.Backend.Services.ViteAssets ViteAssets
 @{
     ViewData["Title"] = "Kanbex";
 }
@@ -16,12 +17,7 @@
 
     <div id="root"></div>
 
-    <environment include="Development">
-        <dev-vite-scripts app-name="ReactApp" />
-    </environment>
-    <environment exclude="Development">
-        <prod-vite-scripts app-name="ReactApp" />
-    </environment>
+    @Html.Raw(ViteAssets.Render())
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

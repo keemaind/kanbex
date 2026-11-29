@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   {
-    ignores: ['coverage/**', 'dist/**', 'node_modules/**', '../wwwroot/ReactApp/**'],
+    ignores: ['coverage/**', 'dist/**', 'node_modules/**', '../Kanbex.Backend/wwwroot/app/**'],
   },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
