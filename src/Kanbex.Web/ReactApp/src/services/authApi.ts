@@ -1,3 +1,4 @@
+import { getAntiforgeryToken, resetAntiforgeryToken } from './antiforgery.js'
 import { toApiError } from './api.js'
 
 import type { CurrentUser, LoginRequest, RegisterRequest } from '../types/index.js'
@@ -7,45 +8,17 @@ export interface ChangePasswordRequest {
   newPassword: string
 }
 
-interface AntiforgeryTokenResponse {
-  requestToken: string
-}
-
 /**
  * Типизированный клиент `/api/auth/*`.
  *
  * Cookie-сессия `Kanbex.Auth` передаётся автоматически (`same-origin`), а
- * изменяющие запросы дополнительно отправляют `X-CSRF-TOKEN`. Request token
- * кешируется на время жизни страницы; при ошибке 400 кеш сбрасывается, чтобы
- * следующий запрос получил свежий токен и cookie.
+ * изменяющие запросы дополнительно отправляют `X-CSRF-TOKEN` из общего
+ * кеша `antiforgery.ts`.
  */
-let requestToken: string | null = null
 let currentUserRequest: Promise<CurrentUser | null> | null = null
 
-async function fetchRequestToken(): Promise<string> {
-  const response = await fetch('/api/auth/antiforgery-token', {
-    method: 'GET',
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json' },
-  })
-
-  if (!response.ok) {
-    throw await toApiError(response, 'Не удалось получить antiforgery-токен.')
-  }
-
-  const body = (await response.json()) as AntiforgeryTokenResponse
-
-  if (!body.requestToken) {
-    throw new Error('API вернул пустой antiforgery-токен.')
-  }
-
-  requestToken = body.requestToken
-
-  return requestToken
-}
-
 async function postJson<T>(url: string, body?: unknown): Promise<T | null> {
-  const token = requestToken ?? (await fetchRequestToken())
+  const token = await getAntiforgeryToken()
   const response = await fetch(url, {
     method: 'POST',
     credentials: 'same-origin',
@@ -61,7 +34,7 @@ async function postJson<T>(url: string, body?: unknown): Promise<T | null> {
     // 400 может означать устаревший antiforgery-токен: сбрасываем кеш, чтобы
     // повторная попытка пользователя прошла с новой парой cookie + токен.
     if (response.status === 400) {
-      requestToken = null
+      resetAntiforgeryToken()
     }
     throw await toApiError(response, 'Не удалось выполнить запрос.')
   }
@@ -113,7 +86,7 @@ export async function login(request: LoginRequest): Promise<CurrentUser> {
 
   // Antiforgery-токен привязан к пользователю: после смены identity старый
   // токен не подойдёт для выхода, поэтому следующий запрос получит новый.
-  requestToken = null
+  resetAntiforgeryToken()
   currentUserRequest = Promise.resolve(user)
 
   return user
@@ -127,7 +100,7 @@ export async function register(request: RegisterRequest): Promise<CurrentUser> {
     throw new Error('API вернул пустой ответ регистрации.')
   }
 
-  requestToken = null
+  resetAntiforgeryToken()
   currentUserRequest = Promise.resolve(user)
 
   return user
@@ -138,7 +111,7 @@ export async function logout(): Promise<void> {
   try {
     await postJson<null>('/api/auth/logout')
   } finally {
-    requestToken = null
+    resetAntiforgeryToken()
     currentUserRequest = Promise.resolve(null)
   }
 }
@@ -166,7 +139,7 @@ export async function changePassword(request: ChangePasswordRequest): Promise<vo
  * `Content-Type` с boundary браузер ставит сам — задавать вручную нельзя.
  */
 export async function uploadAvatar(file: File): Promise<CurrentUser> {
-  const token = requestToken ?? (await fetchRequestToken())
+  const token = await getAntiforgeryToken()
   const form = new FormData()
 
   form.append('file', file)
@@ -184,7 +157,7 @@ export async function uploadAvatar(file: File): Promise<CurrentUser> {
   if (!response.ok) {
     // 400 может означать устаревший antiforgery-токен: сбрасываем кеш.
     if (response.status === 400) {
-      requestToken = null
+      resetAntiforgeryToken()
     }
     throw await toApiError(response, 'Не удалось загрузить аватар.')
   }
@@ -198,7 +171,7 @@ export async function uploadAvatar(file: File): Promise<CurrentUser> {
 
 /** Удаляет аватар и возвращает обновлённый DTO пользователя. */
 export async function deleteAvatar(): Promise<CurrentUser> {
-  const token = requestToken ?? (await fetchRequestToken())
+  const token = await getAntiforgeryToken()
   const response = await fetch('/api/auth/avatar', {
     method: 'DELETE',
     credentials: 'same-origin',
@@ -210,7 +183,7 @@ export async function deleteAvatar(): Promise<CurrentUser> {
 
   if (!response.ok) {
     if (response.status === 400) {
-      requestToken = null
+      resetAntiforgeryToken()
     }
     throw await toApiError(response, 'Не удалось удалить аватар.')
   }

@@ -1,3 +1,4 @@
+import { getAntiforgeryToken, resetAntiforgeryToken } from './antiforgery.js'
 import { toApiError } from './api.js'
 
 import type {
@@ -32,20 +33,6 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   return (await response.json()) as T
 }
 
-let antiforgeryToken: string | null = null
-
-async function getAntiforgeryToken(): Promise<string> {
-  if (antiforgeryToken) return antiforgeryToken
-  const response = await fetch('/api/auth/antiforgery-token', { credentials: 'same-origin' })
-
-  if (!response.ok) throw await toApiError(response, 'Не удалось получить antiforgery-токен.')
-  const body = (await response.json()) as { requestToken: string }
-
-  antiforgeryToken = body.requestToken
-
-  return antiforgeryToken
-}
-
 async function mutate<T>(url: string, method: 'POST' | 'PUT' | 'DELETE', body?: unknown): Promise<T> {
   const token = await getAntiforgeryToken()
 
@@ -59,7 +46,7 @@ async function mutate<T>(url: string, method: 'POST' | 'PUT' | 'DELETE', body?: 
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     })
   } catch (error) {
-    if (error instanceof Error && 'status' in error && error.status === 400) antiforgeryToken = null
+    if (error instanceof Error && 'status' in error && error.status === 400) resetAntiforgeryToken()
     throw error
   }
 }
