@@ -48,7 +48,8 @@ Kanbex — веб-симулятор Kanban-доски: колонки, карт
 - светлая и тёмная темы Material 3;
 - акцентный seed-цвет, 10 готовых палитр и собственные темы из 30 цветов — с созданием, редактированием и удалением;
 - настройки темы сохраняются в `localStorage` (`kanbex.theme`), режим выставляется как `data-theme-mode` на `<html>`;
-- навигационная рельса `NavigationRail` вместо drawer: сворачивается и разворачивается, ведёт на главную, проекты, «О нас» и настройки, снизу — карточка пользователя;
+- навигационная рельса `NavigationRail` вместо drawer: сворачивается и разворачивается, ведёт на главную, проекты, «О нас», библиотеку компонентов и настройки, снизу — карточка пользователя;
+- витрина компонентов `/library`: реестр публичного API `@kanbex/ui`, демо по секциям, токены и состояния;
 - страницы настроек и профиля: аватар на сервере (кроп 160×160 JPEG, `POST/DELETE /api/auth/avatar`), отображаемое имя, смена пароля, выход из аккаунта;
 - страница «О нас» с описанием проекта, ссылкой на GitHub и стеком технологий;
 - сплит-лейаут входа с брендовой панелью и переключателем показа пароля.
@@ -57,8 +58,9 @@ Kanbex — веб-симулятор Kanban-доски: колонки, карт
 
 - ASP.NET Core Identity: cookie-сессия `Kanbex.Auth`, antiforgery для изменяющих запросов, защита `/api/auth/*`;
 - эндпоинты профиля `POST /api/auth/display-name`, `POST /api/auth/change-password` и `POST/DELETE /api/auth/avatar`;
-- общая библиотека `@kanbex/ui` с алиасами Material-компонентов, `KanbexLogo`, `KanbexMark` и бренд-токенами;
-- ESLint, Jest, unit-тесты и coverage для frontend-проектов, xUnit-тесты API, миграций и Razor-хостов.
+- общая библиотека `@kanbex/ui` с алиасами Material-компонентов, `KanbexLogo`, `KanbexMark` и бренд-токенами; прямой импорт `m3-expressive-react` в приложении запрещён lint-правилом;
+- ESLint с `jsx-a11y`, Jest, unit-тесты и coverage для frontend-проектов, xUnit-тесты API, `ViteAssets`, миграций и Razor-хостов;
+- CI (`.github/workflows/ci.yml`): npm ci → lint → test → build:backend → dotnet test → dotnet publish.
 
 ## Стек
 
@@ -73,22 +75,20 @@ Kanbex — веб-симулятор Kanban-доски: колонки, карт
 
 ## Брендинг
 
-Основной логотип хранится в `docs/kanbex-logo.svg`, компактный знак — в `docs/kanbexLogo2.svg` и как React-компонент `KanbexMark` в `@kanbex/ui`. Favicon — `src/Kanbex.Web/wwwroot/favicon.svg`.
+Основной логотип хранится в `docs/kanbex-logo.svg`, компактный знак — в `docs/kanbexLogo2.svg` и как React-компонент `KanbexMark` в `@kanbex/ui`. Favicon — `src/Kanbex.Backend/wwwroot/favicon.svg`.
 
 | Токен | HEX | Использование |
 |---|---|---|
 | `--kb-color-lilac` | `#9995FF` | Акцент этапа «К выполнению» |
 | `--kb-color-lilac-soft` | `#ECEAFF` | Подложки и метки «К выполнению» |
-| `--kb-color-purple` | `#6252E8` | Основной seed-цвет темы, primary-кнопки |
 | `--kb-color-coral` | `#FF7777` | Акцент этапа «В работе», опасные состояния |
 | `--kb-color-coral-soft` | `#FFE5E5` | Подложки и метки «В работе» |
 | `--kb-color-green` | `#42E65A` | Акцент этапа «Готово», успех |
 | `--kb-color-green-soft` | `#DFF8E3` | Подложки и метки «Готово» |
-| `--kb-color-workspace` | `#E4DFF9` | Фон рабочей области приложения |
-| `--kb-color-ink` | `#17172B` | Основной текст |
-| `--kb-color-ink-secondary` | `#777793` | Вторичный текст |
+| `--kb-color-on-coral` | `#4A0D0D` | Текст на коралловой плашке |
+| `--kb-color-on-green` | `#0A4013` | Текст на зелёной плашке |
 
-Палитра доступна в CSS как `--kb-color-*` (`src/Kanbex.UI/src/styles/components.css`). Тема по умолчанию — светлая с seed-цветом `#6252E8`; остальные Material-токены генерируются из него через `generateColorScheme`.
+Бренд-палитра объявлена только в `src/Kanbex.UI/src/styles/components.css`. Поверхности приложения (`--kb-color-app-bg`, `--kb-color-panel`, `--kb-color-on-app-bg`, `--kb-color-panel-mix`) живут в `src/Kanbex.Frontend/src/shared/styles/tokens.css` и переключаются темой. Тема по умолчанию — светлая с seed-цветом `#6252E8`; остальные Material-токены генерируются из него через `generateColorScheme` из `@kanbex/ui/theme`.
 
 ## Структура репозитория
 
@@ -103,9 +103,11 @@ Kanbex — веб-симулятор Kanban-доски: колонки, карт
 │   ├── kanbexLogo2.svg            # исходник компактного знака KanbexMark
 │   └── screenshots/               # скриншоты для README
 ├── Kanbex.sln
+├── .github/workflows/ci.yml       # lint/test → build:backend → dotnet test/publish
 ├── src/
-│   ├── Kanbex.Web/                # ASP.NET Core MVC/API и React-хост
-│   │   └── ReactApp/              # React-приложение и его тесты
+│   ├── Kanbex.Backend/            # ASP.NET Core MVC/API, Razor-хост, ViteAssets
+│   │   └── wwwroot/app/           # сборка frontend (генерируется, игнорируется)
+│   ├── Kanbex.Frontend/           # @kanbex/frontend: Vite + React
 │   ├── Kanbex.Infrastructure/     # EF Core, SQLite, Identity persistence
 │   ├── Kanbex.UI/                 # библиотека @kanbex/ui и её unit-тесты
 │   └── Kanbex.Tests/              # xUnit-тесты API, миграций и Razor-хостов
@@ -128,7 +130,7 @@ npm install
 dotnet restore
 ```
 
-`npm install` устанавливает зависимости обоих npm workspace-пакетов: `@kanbex/web-client` и `@kanbex/ui`.
+`npm install` устанавливает зависимости обоих npm workspace-пакетов: `@kanbex/frontend` и `@kanbex/ui`.
 
 ## Запуск
 
@@ -145,15 +147,15 @@ npm run dev
 Терминал 2 — ASP.NET Core:
 
 ```bash
-dotnet run --project src/Kanbex.Web --launch-profile http
+dotnet run --project src/Kanbex.Backend --launch-profile http
 ```
 
-Откройте <http://localhost:5130/home>. Razor-хост отдаёт React-приложение, а ViteDotNet подключает dev-модули и HMR.
+Откройте <http://localhost:5130/home>. Razor-хост отдаёт React-приложение, а `ViteAssets` подключает dev-модули Vite с HMR.
 
 ### Вариант 2. Только React-клиент
 
 ```bash
-npm run dev --workspace @kanbex/web-client
+npm run dev --workspace @kanbex/frontend
 ```
 
 Откройте <http://localhost:5173/home>. Если ASP.NET Core из варианта 1 запущен, Vite проксирует `/api/*` на `http://localhost:5130`; без запущенного API вход и работа с досками недоступны.
@@ -173,11 +175,12 @@ npm run build
 Команды по отдельным проектам:
 
 ```bash
-npm run lint --workspace @kanbex/web-client
+npm run lint --workspace @kanbex/frontend
 npm run lint --workspace @kanbex/ui
-npm test --workspace @kanbex/web-client
+npm test --workspace @kanbex/frontend
 npm test --workspace @kanbex/ui
 npm run test:coverage --workspace @kanbex/ui
+npm run build:backend --workspace @kanbex/frontend
 ```
 
 Требования к lint: 2 пробела, без `;`, без лишних пустых строк, без `any`, без предупреждений. Для компонентов `@kanbex/ui` настроен минимальный порог покрытия 70% по statements, branches, functions и lines.
@@ -193,7 +196,14 @@ dotnet test Kanbex.sln
 
 Аутентификация работает через ASP.NET Core Identity: вход, регистрация и выход вызывают `/api/auth/*`, а браузер получает HttpOnly cookie `Kanbex.Auth`. Демонстрационный пользователь (`student@kanbex.local` / `Student1`) создаётся в Development при применении миграций.
 
-Проекты хранятся в SQLite в `src/Kanbex.Web/kanbex.db`. Относительный `Data Source` из конфигурации якорится на content root приложения, поэтому файл базы не зависит от каталога запуска. В Development миграции и сиды применяются автоматически.
+Проекты хранятся в SQLite в `src/Kanbex.Backend/kanbex.db`. Относительный `Data Source` из конфигурации якорится на content root приложения, поэтому файл базы не зависит от каталога запуска. В Development миграции и сиды применяются автоматически.
+
+Production-сборка перед публикацией требует ассетов frontend:
+
+```bash
+npm run build:backend --workspace @kanbex/frontend
+dotnet publish src/Kanbex.Backend/Kanbex.Backend.csproj -c Release
+```
 
 ## Версия
 
@@ -203,4 +213,4 @@ dotnet test Kanbex.sln
 
 Готово: структура решения, маршрутизация, страницы, компоненты, библиотека `@kanbex/ui`, тесты, lint, миграции EF Core, SQLite-база, аутентификация `/api/auth/*` с cookie-сессией и antiforgery, CRUD досок `/api/boards/*`, шаблоны досок, роли Creator/Member с участниками, поля карточек (исполнитель, дедлайн, оценка) с историей изменений, комментарии, теги, публичные read-only ссылки `/share/{id}`, аватар на сервере, сохранение полной доски с проверками роли, версии и WIP, перенос карточек, сброс доски, персонализация оформления, профиль и настройки.
 
-Следующий этап: расширение тестового покрытия, CI и UX-доработки — см. [mvp.md](mvp.md) и [architecture.md](architecture.md).
+Готово: вынос `Kanbex.Frontend` из backend и отказ от ViteDotNet, собственный `ViteAssets`, витрина компонентов `/library`, a11y-усиление `@kanbex/ui`, нарезка стилей по фичам, CI. Следующий этап: расширение тестового покрытия и UX-доработки — см. [mvp.md](mvp.md) и [architecture.md](architecture.md).
