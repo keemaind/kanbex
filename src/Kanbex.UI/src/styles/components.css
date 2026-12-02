@@ -75,6 +75,28 @@
   background: var(--kb-color-coral);
 }
 
+/* Ссылка, оформленная как кнопка (AppLinkButton). */
+.kb-link-button {
+  padding: 8px 16px;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-full, 9999px);
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.kb-link-button:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.kb-link-button--text {
+  border-color: transparent;
+}
+
 .kb-empty {
   display: flex;
   flex-direction: column;

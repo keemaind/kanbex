@@ -1,14 +1,8 @@
 import { useMemo, useState } from 'react'
 
 import { CheckIcon, EditIcon, PlusIcon } from '@/shared/ui'
-import {
-  AppCarousel,
-  AppCarouselItem,
-  AppDialog,
-  AppIconButton,
-  AppSwitch,
-  generateColorScheme,
-} from '@kanbex/ui'
+import { AppCarousel, AppCarouselItem, AppDialog, AppIconButton, AppSwitch } from '@kanbex/ui'
+import { generateColorScheme } from '@kanbex/ui/theme'
 
 import { accentPresets, useThemeSettings } from './themeSettings.js'
 
@@ -120,7 +114,7 @@ export function PersonalizationCard() {
 
   return (
     <div className="kb-theme-card">
-      <label className="kb-theme-card__row">
+      <div className="kb-theme-card__row">
         <span className="kb-theme-card__label">
           Тёмная тема
           <span className="kb-theme-card__hint">Светлая и тёмная схемы Material 3</span>
@@ -130,7 +124,7 @@ export function PersonalizationCard() {
           aria-label="Тёмная тема"
           onChange={(_, selected) => setMode(selected ? 'dark' : 'light')}
         />
-      </label>
+      </div>
       <div className="kb-theme-card__row kb-theme-card__row--column">
         <span className="kb-theme-card__label-row">
           <span className="kb-theme-card__label">

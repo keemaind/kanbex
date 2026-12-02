@@ -1,6 +1,17 @@
-import type { ReactNode } from 'react'
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
+
+import { createPortal } from 'react-dom'
 
 import { AppButton } from '../AppButton/index.js'
+
+const focusableSelector = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',')
 
 export interface AppDialogProps {
   open: boolean
@@ -24,8 +35,10 @@ export interface AppDialogProps {
 }
 
 /**
- * Простой модальный диалог подтверждения или информирования на основе
- * собственной разметки: библиотека не тянет fetch, роутер или доменные правила.
+ * Модальный диалог подтверждения или информирования. Рендерится порталом
+ * в body, связывает заголовок и описание через aria-labelledby/
+ * aria-describedby, удерживает фокус внутри и возвращает его на место при
+ * закрытии. Библиотека не тянет fetch, роутер или доменные правила.
  */
 export function AppDialog({
   open,
@@ -41,9 +54,60 @@ export function AppDialog({
   onCancel,
   busy = false,
 }: AppDialogProps) {
+  const titleId = useId()
+  const descriptionId = useId()
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const restoreFocusRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (!open) return
+
+    restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    dialogRef.current?.focus()
+
+    return () => {
+      restoreFocusRef.current?.focus()
+      restoreFocusRef.current = null
+    }
+  }, [open])
+
   if (!open) return null
 
-  return (
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      if (!busy) onCancel()
+
+      return
+    }
+
+    if (event.key !== 'Tab') return
+
+    const container = dialogRef.current
+
+    if (!container) return
+
+    const focusable = [...container.querySelectorAll<HTMLElement>(focusableSelector)]
+
+    if (focusable.length === 0) {
+      event.preventDefault()
+
+      return
+    }
+
+    const first = focusable[0]!
+    const last = focusable[focusable.length - 1]!
+    const active = document.activeElement
+
+    if (event.shiftKey && (active === first || active === container)) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
+
+  return createPortal(
     <div
       className="kb-dialog__scrim"
       role="presentation"
@@ -52,18 +116,23 @@ export function AppDialog({
       }}
     >
       <div
+        ref={dialogRef}
         className={className ? `kb-dialog ${className}` : 'kb-dialog'}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="kb-dialog-title"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape' && !busy) onCancel()
-        }}
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        tabIndex={-1}
+        onKeyDown={handleKeyDown}
       >
-        <h2 className="kb-dialog__title" id="kb-dialog-title">
+        <h2 className="kb-dialog__title" id={titleId}>
           {title}
         </h2>
-        {description ? <div className="kb-dialog__description">{description}</div> : null}
+        {description ? (
+          <div className="kb-dialog__description" id={descriptionId}>
+            {description}
+          </div>
+        ) : null}
         {children ? <div className="kb-dialog__body">{children}</div> : null}
         <div className="kb-dialog__actions">
           {footerLeading ? <div className="kb-dialog__actions-leading">{footerLeading}</div> : null}
@@ -77,6 +146,7 @@ export function AppDialog({
           </AppButton>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

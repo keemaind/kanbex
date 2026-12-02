@@ -52,7 +52,7 @@ export function ShareBoardSection({ boardId, isPublic, onVisibilityChange }: Sha
 
   return (
     <div className="kb-share">
-      <label className="kb-share__switch">
+      <div className="kb-share__switch">
         <span className="kb-share__switch-text">
           <span className="kb-share__switch-title">Публичная доска</span>
           <span className="kb-share__switch-hint">
@@ -65,7 +65,7 @@ export function ShareBoardSection({ boardId, isPublic, onVisibilityChange }: Sha
           aria-label="Публичная доска"
           onChange={(_, selected) => void handleToggle(selected)}
         />
-      </label>
+      </div>
 
       <div className="kb-share__link">
         <input

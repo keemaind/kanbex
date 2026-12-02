@@ -39,14 +39,22 @@ describe('AppDialog', () => {
     expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
+  it('renders into document.body through a portal', () => {
+    const { container } = render(<AppDialog open title="Информация" onCancel={jest.fn()} />)
+
+    expect(container).toBeEmptyDOMElement()
+    expect(document.body.contains(screen.getByRole('dialog'))).toBe(true)
+  })
+
   it('closes on Escape and on scrim click', () => {
     const onCancel = jest.fn()
-    const { container } = render(<AppDialog open title="Информация" onCancel={onCancel} />)
+
+    render(<AppDialog open title="Информация" onCancel={onCancel} />)
 
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
     expect(onCancel).toHaveBeenCalledTimes(1)
 
-    fireEvent.mouseDown(container.querySelector('.kb-dialog__scrim') as HTMLElement)
+    fireEvent.mouseDown(document.querySelector('.kb-dialog__scrim') as HTMLElement)
     expect(onCancel).toHaveBeenCalledTimes(2)
   })
 
@@ -81,5 +89,62 @@ describe('AppDialog', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Подтвердить' }))
     expect(onConfirm).toHaveBeenCalledTimes(1)
+  })
+
+  it('links title and description with unique ids', () => {
+    render(
+      <>
+        <AppDialog open title="Первый" description="Описание первого" onCancel={jest.fn()} />
+        <AppDialog open title="Второй" onCancel={jest.fn()} />
+      </>,
+    )
+
+    const [first, second] = screen.getAllByRole('dialog')
+    const firstTitleId = first!.getAttribute('aria-labelledby')
+    const secondTitleId = second!.getAttribute('aria-labelledby')
+
+    expect(firstTitleId).toBeTruthy()
+    expect(secondTitleId).toBeTruthy()
+    expect(firstTitleId).not.toBe(secondTitleId)
+    expect(document.getElementById(firstTitleId!)).toHaveTextContent('Первый')
+
+    const descriptionId = first!.getAttribute('aria-describedby')
+
+    expect(descriptionId).toBeTruthy()
+    expect(document.getElementById(descriptionId!)).toHaveTextContent('Описание первого')
+    expect(second).not.toHaveAttribute('aria-describedby')
+  })
+
+  it('moves focus into the dialog and restores it on unmount', () => {
+    const trigger = document.createElement('button')
+
+    trigger.textContent = 'Открыть'
+    document.body.append(trigger)
+    trigger.focus()
+
+    const { unmount } = render(<AppDialog open title="Фокус" onCancel={jest.fn()} />)
+
+    expect(document.activeElement).toBe(screen.getByRole('dialog'))
+
+    unmount()
+
+    expect(document.activeElement).toBe(trigger)
+    trigger.remove()
+  })
+
+  it('keeps Tab focus inside the dialog', () => {
+    render(
+      <AppDialog open title="Tab" confirmLabel="Готово" onCancel={jest.fn()} onConfirm={jest.fn()} />,
+    )
+
+    const cancelButton = screen.getByRole('button', { name: 'Отмена' })
+    const confirmButton = screen.getByRole('button', { name: 'Готово' })
+
+    confirmButton.focus()
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Tab' })
+    expect(document.activeElement).toBe(cancelButton)
+
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(confirmButton)
   })
 })

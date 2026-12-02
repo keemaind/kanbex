@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 
-import { EmptyState } from '@kanbex/ui'
+import { AppLinkButton, EmptyState } from '@kanbex/ui'
 
 /** Страница для неизвестных клиентских маршрутов. */
 export function NotFoundPage() {
@@ -14,9 +14,9 @@ export function NotFoundPage() {
         actionLabel="К доскам"
         onAction={() => navigate('/boards')}
         secondaryAction={
-          <button type="button" className="kb-link-button" onClick={() => navigate('/login')}>
+          <AppLinkButton href="/login" variant="text">
             На страницу входа
-          </button>
+          </AppLinkButton>
         }
       />
     </div>

@@ -47,5 +47,13 @@ jest.mock('m3-expressive-react', () => {
     return mockReact.createElement('svg', { ...props, 'data-testid': 'circular-indicator' })
   }
 
-  return { Button, LoadingIndicator, CircularProgressIndicator }
+  function ThemeProvider({ children }: { children?: ReactTypes.ReactNode }) {
+    return mockReact.createElement(mockReact.Fragment, null, children)
+  }
+
+  function generateColorScheme() {
+    return {}
+  }
+
+  return { Button, LoadingIndicator, CircularProgressIndicator, ThemeProvider, generateColorScheme }
 })

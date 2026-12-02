@@ -63,6 +63,7 @@ export function ProfilePage() {
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="kb-profile-file-input"
+          aria-label="Загрузить фото профиля"
           onChange={(event) => {
             avatar.upload(event.target.files?.[0])
             event.target.value = ''
