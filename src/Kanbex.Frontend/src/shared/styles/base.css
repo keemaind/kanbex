@@ -1,0 +1,82 @@
+/* Стили клиентского приложения Kanbex.
+   Цвета берутся из токенов --md-sys-color-*, которые генерирует ThemeProvider
+   из m3-expressive-react. Здесь только раскладка и композиция. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--kb-color-app-bg);
+  color: var(--kb-color-on-app-bg);
+  font-family: var(--md-sys-typescale-plain-font-family, system-ui, -apple-system, 'Segoe UI', sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--md-sys-color-primary);
+}
+
+code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--md-sys-color-surface-container-highest);
+}
+
+/* ---------- Страница ---------- */
+
+.kb-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.kb-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+  justify-content: space-between;
+}
+
+.kb-page__title {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.kb-page__lead {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.kb-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.kb-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+}

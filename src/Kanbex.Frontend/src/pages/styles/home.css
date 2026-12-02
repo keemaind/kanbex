@@ -1,0 +1,93 @@
+/* ---------- Главная ---------- */
+
+.kb-home {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kb-home__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.kb-home__title {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.kb-home__lead {
+  margin: 0 0 16px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 16px;
+}
+
+.kb-home__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.kb-home__templates {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+.kb-template-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-shadow-level1);
+}
+
+.kb-template-card__shape {
+  position: relative;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+}
+
+.kb-template-card__shape-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--md-sys-color-primary);
+}
+
+.kb-template-card__shape-icon {
+  position: relative;
+  display: inline-flex;
+  color: var(--md-sys-color-on-primary);
+}
+
+.kb-template-card__shape-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.kb-template-card__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.kb-template-card__text {
+  flex: 1;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+  line-height: 1.55;
+}

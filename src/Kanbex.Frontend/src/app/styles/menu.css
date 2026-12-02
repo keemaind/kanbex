@@ -1,0 +1,62 @@
+/* ---------- Главное меню ---------- */
+
+.kb-menu {
+  /* Внутри ThemeProvider: смесь акцента и surface — следует выбранному
+     акцентному цвету и тёмной теме. Для рельсы это «чуть светлее
+     акцентного цвета». */
+  --kb-menu-bg: color-mix(in srgb, var(--md-sys-color-primary) 20%, var(--md-sys-color-surface));
+  display: flex;
+  min-height: 100vh;
+  background: var(--kb-menu-bg);
+}
+
+.kb-menu .kb-menu__rail {
+  position: sticky;
+  top: 0;
+  flex: none;
+  height: 100vh;
+  background: var(--kb-menu-bg);
+}
+
+.kb-menu__rail .kb-menu__avatar {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.kb-menu__avatar-image {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.kb-menu__rail-header {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  /* Свёрнутая рельса (96dp): контролы по центру, как иконки пунктов;
+     развёрнутая — по левому краю пилюль пунктов (20dp). Морф --_t идёт
+     от корня рельсы, поэтому позиция интерполируется вместе с шириной. */
+  padding-inline-start: calc(8px - var(--_t, 0) * 8px);
+}
+
+.kb-menu__content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  margin: 8px 8px 8px 0;
+  border-radius: 32px;
+  background: var(--kb-color-panel);
+  /* Верх контента — на уровне иконки бокового меню (паддинг рельсы сверху). */
+  padding: 44px clamp(24px, 4vw, 56px) clamp(24px, 4vw, 56px);
+}
