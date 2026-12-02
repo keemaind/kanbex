@@ -1,6 +1,5 @@
-import { MoreIcon } from '@/shared/ui'
-import { AppCarousel, AppCarouselItem, AppIconButton, AppMenu, AppMenuItem } from '@kanbex/ui'
-
+import { AppCarousel, AppCarouselItem, AppIconButton, AppMenu, AppMenuItem } from '../../index.js'
+import { MoreIcon } from '../demoIcons.js'
 import { entriesBySection } from '../registry.js'
 import { ComponentCard } from './ComponentCard.js'
 

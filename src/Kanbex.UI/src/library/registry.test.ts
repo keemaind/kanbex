@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@jest/globals'
 
-import * as ui from '@kanbex/ui'
-
+import * as ui from '../index.js'
 import { registry } from './registry.js'
 
 const libraryOwnedExports = ['EmptyState', 'KanbexLogo', 'KanbexMark', 'LoadingState', 'StatusBadge']

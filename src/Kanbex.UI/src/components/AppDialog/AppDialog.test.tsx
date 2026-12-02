@@ -39,11 +39,24 @@ describe('AppDialog', () => {
     expect(onCancel).toHaveBeenCalledTimes(1)
   })
 
-  it('renders into document.body through a portal', () => {
+  it('renders into document.body through a portal without a themed container', () => {
     const { container } = render(<AppDialog open title="Информация" onCancel={jest.fn()} />)
 
     expect(container).toBeEmptyDOMElement()
     expect(document.body.contains(screen.getByRole('dialog'))).toBe(true)
+  })
+
+  it('portals into the themed container when one is present', () => {
+    const portalRoot = document.createElement('div')
+
+    portalRoot.id = 'kb-dialog-root'
+    document.body.append(portalRoot)
+
+    render(<AppDialog open title="В контейнере" onCancel={jest.fn()} />)
+
+    expect(portalRoot.contains(screen.getByRole('dialog'))).toBe(true)
+
+    portalRoot.remove()
   })
 
   it('closes on Escape and on scrim click', () => {

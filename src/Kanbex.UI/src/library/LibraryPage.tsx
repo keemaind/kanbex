@@ -1,5 +1,4 @@
-import { AppButton, AppSwitch, AppTextField, StatusBadge } from '@kanbex/ui'
-
+import { AppButton, AppSwitch, AppTextField, StatusBadge } from '../index.js'
 import { BrandSection } from './sections/BrandSection.js'
 import { ButtonsSection } from './sections/ButtonsSection.js'
 import { FeedbackSection } from './sections/FeedbackSection.js'
@@ -93,11 +92,11 @@ function TokensSection() {
  */
 export function LibraryPage() {
   return (
-    <div className="kb-page kb-library-page">
-      <header className="kb-page__head">
+    <div className="kb-library__page">
+      <header className="kb-library__head">
         <div>
-          <h1 className="kb-page__title">Библиотека компонентов</h1>
-          <p className="kb-page__lead">
+          <h1 className="kb-library__title">Библиотека компонентов</h1>
+          <p className="kb-library__lead">
             Витрина `@kanbex/ui`: компоненты, токены и состояния из одного источника.
             Реестр страницы проверяется тестом на соответствие публичным экспортам.
           </p>

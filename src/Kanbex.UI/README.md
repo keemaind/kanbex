@@ -59,9 +59,19 @@ npm run lint --workspace @kanbex/ui
 отсутствие удалённых (`AppHeader`, `AppNavigationDrawer`) и доступ к
 `generateColorScheme` только через `@kanbex/ui/theme`.
 
+## Витрина компонентов
+
+Витрина входит в пакет: `src/library` (`LibraryPage`, `registry`, `sections`),
+стили — `src/styles/library.css`, standalone-точка входа — `dev/main.tsx`.
+
+```bash
+npm run dev --workspace @kanbex/ui   # http://localhost:5174
+```
+
+`src/library/registry.test.ts` сверяет реестр с публичными экспортами
+`src/index.ts` в обе стороны: новый экспорт без записи в реестре ломает тест.
+
 ## Границы ответственности
 
 Бизнес-логика доски (`BoardColumn`, `TaskCard`, WIP-правила), маршрутизация и
-HTTP-запросы остаются в основном приложении. Витрина компонентов —
-`Kanbex.Frontend/src/pages/library` (реестр проверяется тестом на соответствие
-экспортам `index.ts`).
+HTTP-запросы остаются в основном приложении.

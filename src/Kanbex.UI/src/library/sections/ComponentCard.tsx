@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { StatusBadge } from '@kanbex/ui'
+import { StatusBadge } from '../../index.js'
 
 import type { LibraryEntry } from '../registry.js'
 

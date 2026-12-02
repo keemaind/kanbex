@@ -1,5 +1,4 @@
-import { KanbexLogo, KanbexMark } from '@kanbex/ui'
-
+import { KanbexLogo, KanbexMark } from '../../index.js'
 import { entriesBySection } from '../registry.js'
 import { ComponentCard } from './ComponentCard.js'
 

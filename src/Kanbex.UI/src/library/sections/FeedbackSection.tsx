@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
-import { AppButton, AppDialog, EmptyState, LoadingState, StatusBadge } from '@kanbex/ui'
-
+import { AppButton, AppDialog, EmptyState, LoadingState, StatusBadge } from '../../index.js'
 import { entriesBySection } from '../registry.js'
 import { ComponentCard } from './ComponentCard.js'
 

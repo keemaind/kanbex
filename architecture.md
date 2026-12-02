@@ -57,7 +57,7 @@ Kanbex — учебный цифровой симулятор Kanban-систе�
 │   │   ├── src/
 │   │   │   ├── app/                           # composition: App, MainMenuLayout, RequireAuth
 │   │   │   ├── features/                      # auth, boards, profile, theme
-│   │   │   ├── pages/                         # страницы и витрина /library
+│   │   │   ├── pages/                         # страницы приложения
 │   │   │   ├── routes/                        # AppRouter
 │   │   │   ├── shared/                        # api, lib, ui, types, styles
 │   │   │   ├── styles.css                     # точка входа CSS (@import по слоям)
@@ -72,9 +72,13 @@ Kanbex — учебный цифровой симулятор Kanban-систе�
 │   ├── Kanbex.UI/
 │   │   ├── src/
 │   │   │   ├── components/                    # AppButton, AppDialog, AppLinkButton, …
+│   │   │   ├── library/                       # витрина компонентов (registry + секции)
 │   │   │   ├── styles/components.css          # токены --kb-color-* и стили
+│   │   │   ├── styles/library.css             # стили витрины
 │   │   │   ├── theme.ts                       # @kanbex/ui/theme (generateColorScheme)
 │   │   │   └── index.ts                       # публичный API
+│   │   ├── dev/                               # standalone-запуск витрины (Vite, 5174)
+│   │   ├── vite.config.ts
 │   │   └── README.md
 │   ├── Kanbex.Infrastructure/
 │   └── Kanbex.Tests/
@@ -90,7 +94,7 @@ Frontend не лежит внутри backend: исходники и сборк�
 
 **Назначение:** MVC-страницы, Web API, аутентификация/авторизация, композиция зависимостей и подключение React-сборки.
 
-- MVC-контроллеры возвращают Razor-хост SPA; единственный канонический хост — `HomeController` (`/board`, `/boards`, `/share/{id}`, `/login`, `/register`, `/settings`, `/library` и fallback для неизвестных URL).
+- MVC-контроллеры возвращают Razor-хост SPA; единственный канонический хост — `HomeController` (`/board`, `/boards`, `/share/{id}`, `/login`, `/register`, `/settings` и fallback для неизвестных URL).
 - API-контроллеры принимают и проверяют DTO, вызывают серверную логику и возвращают HTTP-ответы.
 - ASP.NET Core Identity регистрирует пользователей, создаёт/завершает сессии и предоставляет текущего пользователя.
 - `[Authorize]` и проверка владельца защищают личные доски и каждую операцию API.
@@ -105,7 +109,7 @@ Frontend не лежит внутри backend: исходники и сборк�
 |---|---|---|
 | `app/` | `App`, `MainMenuLayout`, `RequireAuth` — composition, providers, router-оболочка | импортирует `features/*`, `routes`, `shared/*` |
 | `features/` | `auth`, `boards`, `profile`, `theme` | импортирует `shared/*` и `@kanbex/*`; не импортирует `app/*` |
-| `pages/` | страницы и витрина `library` | импортирует `features/*`, `shared/*`, `@kanbex/*` |
+| `pages/` | страницы приложения | импортирует `features/*`, `shared/*`, `@kanbex/*` |
 | `routes/` | `AppRouter` с lazy-страницами | импортирует `pages` напрямую (без barrel) |
 | `shared/` | `api` (типизированные клиенты), `lib` (avatar), `ui` (icons, expressiveShapes), `types`, `styles` | только внутренние зависимости |
 
@@ -123,7 +127,7 @@ Frontend не лежит внутри backend: исходники и сборк�
 - `features/auth` — `AuthProvider`, формы входа/регистрации;
 - `features/profile` — `useProfileSettings` (аватар, имя, пароль);
 - `features/theme` — `ThemeSettingsProvider`, палитры и `PersonalizationCard`;
-- `pages/library` — витрина компонентов с реестром.
+- `pages` — страницы приложения; витрина компонентов живёт в `@kanbex/ui` (`src/library`) и запускается отдельно.
 
 ### 4.3. Kanbex.Infrastructure — EF Core и Identity persistence
 
@@ -223,7 +227,6 @@ JSON использует `camelCase`, приоритеты — строки `lo
 | `/login`, `/register`, `/settings` | `HomeController.Spa` | Razor-хост клиентских страниц. |
 | `/board`, `/boards` и вложенные | `HomeController.BoardSpa` | Хост списка проектов и доски без 404. |
 | `/share/{boardId:guid}` | `HomeController.ShareSpa` | Публичная read-only ссылка. |
-| `/library` | `HomeController.SpaFallback` | Витрина компонентов. |
 | любой URL без расширения | `HomeController.SpaFallback` | Хост SPA; `/api/*` получает `404`. |
 | `/Identity/Account/{Login,Register,Logout}` | `HomeController.Identity*` | Совместимые редиректы на клиентские страницы. |
 
@@ -243,24 +246,27 @@ RequireAuth + MainMenuLayout
   /about                  -> AboutPage
   /settings               -> SettingsPage (lazy)
   /profile                -> ProfilePage (lazy)
-  /library                -> LibraryPage (lazy)
 *                         -> NotFoundPage
 ```
 
 `RequireAuth` перенаправляет неаутентифицированного пользователя на `/login` и сохраняет исходный путь в `state.from`. `boardId` проверяется по формату GUID на клиенте; авторитетный ответ о существовании и доступе возвращает API. Клиентский guard не заменяет серверную авторизацию. `AuthProvider` при старте вызывает `GET /api/auth/me`; пока ответ не получен, `RequireAuth` показывает состояние загрузки.
 
-## 9. Витрина компонентов `/library`
+## 9. Витрина компонентов `@kanbex/ui`
 
-- Реестр `pages/library/registry.ts` описывает каждый публичный компонент: `name`, `title`, `description`, `status` (`stable`/`structural`), `source`, `section`.
-- `registry.test.ts` сверяет реестр с рантайм-экспортами `@kanbex/ui` в обе стороны: новый экспорт без записи в реестре ломает тест.
+- Витрина живёт внутри библиотеки: `Kanbex.UI/src/library` (`LibraryPage`, `registry`, `sections`), стили — `Kanbex.UI/src/styles/library.css`.
+- Запуск отдельно от приложения: `npm run dev --workspace @kanbex/ui` (или `npm run dev:library` из корня) поднимает standalone-витрину на `http://localhost:5174`; точка входа — `Kanbex.UI/dev/main.tsx` с `AppThemeProvider`.
+- В меню и маршрутах приложения витрины нет: `/library` не является клиентским маршрутом и не отображается в рейле.
+- Реестр описывает каждый публичный компонент: `name`, `title`, `description`, `status` (`stable`/`structural`), `source`, `section`.
+- `registry.test.ts` сверяет реестр с рантайм-экспортами `index.ts` в обе стороны: новый экспорт без записи в реестре ломает тест.
 - Секции: кнопки, поля и выбор, обратная связь, навигация, бренд и тема, токены и состояния.
-- `SpaHostTests` проверяет, что прямой GET `/library` отдаёт Razor-хост SPA.
+- Диалоги приложения и витрины портируются в контейнер `#kb-dialog-root` внутри `ThemeProvider`: в `document.body` scheme-переменные `--md-sys-color-*` недоступны, и диалог теряет фон.
 
 ## 10. Качество кода, lint и тесты
 
 | Команда | `Kanbex.Frontend` | `Kanbex.UI` |
 |---|---|---|
-| `npm run dev` | Vite dev server (5173) | `tsc --noEmit --watch` |
+| `npm run dev` | Vite dev server (5173) | Vite showcase (5174) |
+| `npm run dev:typecheck` | — | `tsc --noEmit --watch` |
 | `npm run build` | `tsc -b && vite build` | `tsc --noEmit` |
 | `npm run build:backend` | `tsc -b && vite build && node scripts/copy-to-backend.mjs` | — |
 | `npm run lint` | `eslint .` | `eslint .` |

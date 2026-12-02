@@ -107,6 +107,10 @@ export function AppDialog({
     }
   }
 
+  // Портал монтируется в контейнер внутри ThemeProvider (id="kb-dialog-root"):
+  // в body недоступны scheme-переменные и диалог теряет фон.
+  const portalTarget = document.getElementById('kb-dialog-root') ?? document.body
+
   return createPortal(
     <div
       className="kb-dialog__scrim"
@@ -147,6 +151,6 @@ export function AppDialog({
         </div>
       </div>
     </div>,
-    document.body,
+    portalTarget,
   )
 }

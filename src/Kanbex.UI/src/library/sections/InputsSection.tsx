@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
-import { AppDatePickerField, AppOption, AppSearchBar, AppSelect, AppSwitch, AppTextField } from '@kanbex/ui'
-
+import { AppDatePickerField, AppOption, AppSearchBar, AppSelect, AppSwitch, AppTextField } from '../../index.js'
 import { entriesBySection } from '../registry.js'
 import { ComponentCard } from './ComponentCard.js'
 

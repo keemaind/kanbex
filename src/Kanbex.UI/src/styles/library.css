@@ -1,5 +1,47 @@
 /* ---------- Библиотека компонентов ---------- */
 
+body {
+  margin: 0;
+}
+
+.kb-library-app {
+  min-height: 100vh;
+  padding: 32px clamp(16px, 4vw, 56px);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-plain-font-family, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.kb-library__page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.kb-library__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+  justify-content: space-between;
+}
+
+.kb-library__title {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.kb-library__lead {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 .kb-library__section {
   display: flex;
   flex-direction: column;

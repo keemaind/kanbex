@@ -14,7 +14,8 @@
     "src"
   ],
   "scripts": {
-    "dev": "tsc --noEmit --watch",
+    "dev": "vite",
+    "dev:typecheck": "tsc --noEmit --watch",
     "build": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -35,6 +36,7 @@
     "@eslint/js": "^9.39.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.3.0",
     "babel-jest": "^30.5.2",
     "eslint": "^9.39.5",
     "eslint-plugin-import": "^2.32.0",
@@ -43,6 +45,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.72.0"
+    "typescript-eslint": "^8.72.0",
+    "vite": "^8.3.8"
   }
 }

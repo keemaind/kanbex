@@ -100,6 +100,9 @@ function ThemedApp() {
             <AppRouter />
           </AuthProvider>
         </BrowserRouter>
+        {/* Портал диалогов внутри провайдера темы: вне него scheme-переменные
+            --md-sys-color-* не определены и фон диалога становится прозрачным. */}
+        <div id="kb-dialog-root" />
       </div>
     </AppThemeProvider>
   )
