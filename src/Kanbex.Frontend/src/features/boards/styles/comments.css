@@ -1,0 +1,93 @@
+/* ---------- Комментарии ---------- */
+
+.kb-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kb-comments__state {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+}
+
+.kb-comments__error {
+  margin: 0 0 8px;
+  color: var(--md-sys-color-error);
+  font-size: 13px;
+}
+
+.kb-comments__list {
+  display: flex;
+  max-height: 240px;
+  overflow-y: auto;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0 6px 0 0;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--md-sys-color-outline-variant) transparent;
+}
+
+.kb-comments__item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium, 12px);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.kb-comments__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kb-comments__author {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kb-comments__date {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+}
+
+.kb-comments__delete {
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--md-sys-color-error);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.kb-comments__delete:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.kb-comments__text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--md-sys-color-on-surface);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.kb-comments__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.kb-comments__form > :first-child {
+  flex: 1;
+  min-width: 0;
+}

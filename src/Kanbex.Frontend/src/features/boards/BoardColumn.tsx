@@ -42,6 +42,12 @@ export function BoardColumn({
   const { setNodeRef, isOver } = useDroppable({ id: column.id, data: { columnId: column.id } })
 
   const sortedTasks = [...column.tasks].sort((a, b) => a.order - b.order)
+  // Этап отражает позицию в потоке: старт — 0, финал — 2, промежуточные — 1.
+  // order % 3 раскрашивал колонки по кругу и ломал семантику на 4+ колонках.
+  const orderedColumns = [...boardColumns].sort((a, b) => a.order - b.order)
+  const columnIndex = orderedColumns.findIndex((item) => item.id === column.id)
+  const stage =
+    orderedColumns.length > 1 && columnIndex === orderedColumns.length - 1 ? 2 : columnIndex === 0 ? 0 : 1
   const countLabel = wip.limit === null ? String(wip.used) : `${wip.used} / ${wip.limit}`
   const countTitle = wip.limit === null ? 'Без ограничения WIP' : `WIP-лимит: ${wip.limit}`
   const atLimit = wip.isAtLimit || wip.isOverLimit
@@ -52,7 +58,7 @@ export function BoardColumn({
       className={isOver ? 'kb-column kb-column--over' : 'kb-column'}
       aria-labelledby={`column-title-${column.id}`}
       data-column-id={column.id}
-      data-stage={column.order % 3}
+      data-stage={stage}
     >
       <header className="kb-column__header">
         <h2 className="kb-column__title" id={`column-title-${column.id}`}>

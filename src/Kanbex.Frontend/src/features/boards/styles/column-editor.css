@@ -1,0 +1,116 @@
+/* ---------- Редактирование доски ---------- */
+
+.kb-column-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.kb-column-editor__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium, 12px);
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.kb-column-editor__row[data-stage='0'] {
+  --kb-column-accent: var(--kb-color-lilac);
+}
+
+.kb-column-editor__row[data-stage='1'] {
+  --kb-column-accent: var(--kb-color-coral);
+}
+
+.kb-column-editor__row[data-stage='2'] {
+  --kb-column-accent: var(--kb-color-green);
+}
+
+.kb-column-editor__order {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--kb-column-accent, var(--md-sys-color-primary)) 18%, var(--md-sys-color-surface-container-low));
+  color: var(--kb-column-accent, var(--md-sys-color-primary));
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.kb-column-editor__fields {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 10px 12px;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  align-items: start;
+}
+
+/* У TextField из m3-expressive-react жёсткий min-width: 280px. */
+.kb-column-editor__fields > * {
+  min-width: 0;
+}
+
+.kb-column-editor__wip {
+  width: 100%;
+}
+
+.kb-column-editor__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.kb-column-editor__cards {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.kb-column-editor__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.kb-column-editor__add {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.kb-column-editor__add-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.kb-column-editor__hint {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12.5px;
+}
+
+@media (max-width: 640px) {
+  .kb-column-editor__row {
+    flex-wrap: wrap;
+  }
+
+  .kb-column-editor__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .kb-column-editor__side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+}

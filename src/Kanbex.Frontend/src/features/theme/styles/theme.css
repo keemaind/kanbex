@@ -1,0 +1,260 @@
+.kb-theme-card {
+  display: flex;
+  max-width: 720px;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-shadow-level1);
+}
+
+.kb-theme-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kb-theme-card__row--column {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.kb-theme-card__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--md-sys-color-on-surface);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.kb-theme-card__hint {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Подсказка при включённом режиме удаления тем — заметная, с цветом ошибки. */
+.kb-theme-card__hint--editing {
+  color: var(--md-sys-color-error);
+  font-weight: 600;
+}
+
+.kb-theme-swatches {
+  width: 100%;
+}
+
+.kb-palette {
+  background: transparent;
+  cursor: pointer;
+}
+
+.kb-palette__inner {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+}
+
+.kb-palette__circles {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  /* Кружки наполовину выходят за верхнюю грань карточки. */
+  margin-bottom: -13px;
+}
+
+.kb-palette__color {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--kb-color-app-bg);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+}
+
+.kb-palette__color + .kb-palette__color {
+  margin-left: -8px;
+}
+
+.kb-palette__card {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  background: var(--kb-color-panel);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+}
+
+button.kb-palette__card {
+  cursor: pointer;
+  transition: box-shadow 120ms ease;
+}
+
+button.kb-palette__card:hover {
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 8%),
+    0 1px 4px rgb(0 0 0 / 20%);
+}
+
+.kb-palette__card--active,
+.kb-palette--active .kb-palette__card {
+  box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
+}
+
+.kb-palette__cardwrap {
+  position: relative;
+  width: 100%;
+}
+
+.kb-palette__delete {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 120ms ease;
+}
+
+/* Режим редактирования: крестик всегда виден в центре карточки своей палитры. */
+.kb-theme-swatches--editing .kb-palette--custom .kb-palette__delete,
+.kb-theme-swatches--editing .kb-palette--custom .kb-palette__delete:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.kb-theme-card__label-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kb-palette__delete:hover {
+  filter: brightness(1.12);
+}
+
+.kb-palette__name {
+  margin-top: 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.kb-palette--active .kb-palette__name {
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Слайд «Своя тема»: кнопка-плашка в том же формате, что и палитры.
+   Отступ сверху выравнивает её с карточками палитр, у которых кружки
+   наполовину выходят за верхнюю грань. */
+.kb-palette--add .kb-palette__inner {
+  padding-top: 13px;
+}
+
+.kb-palette-add {
+  display: grid;
+  width: 100%;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 1px dashed color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.kb-palette-add:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+}
+
+.kb-palette-add svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Диалог «Своя тема»: превью палитры и сетки кружков цветов. */
+.kb-color-preview {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.kb-color-scroll {
+  max-height: min(52vh, 420px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-right: 4px;
+}
+
+.kb-color-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kb-color-group__label {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kb-color-group__hint {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.kb-color-group__colors {
+  display: grid;
+  grid-template-columns: repeat(10, 24px);
+  gap: 6px;
+}
+
+.kb-color-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.kb-color-dot:hover {
+  transform: scale(1.12);
+}
+
+.kb-color-dot--active {
+  box-shadow:
+    0 0 0 2px var(--md-sys-color-surface-container-high),
+    0 0 0 4px var(--md-sys-color-primary);
+}

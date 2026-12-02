@@ -1,0 +1,19 @@
+/* ---------- Настройки проекта ---------- */
+
+.kb-board-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.kb-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kb-settings-section__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}

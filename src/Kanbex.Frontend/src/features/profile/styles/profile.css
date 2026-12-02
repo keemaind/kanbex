@@ -1,0 +1,32 @@
+/* ---------- Профиль ---------- */
+
+.kb-profile {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-large, 16px);
+  background: var(--md-sys-color-surface-container-low);
+  overflow: hidden;
+}
+
+.kb-profile__row {
+  display: grid;
+  gap: 4px 24px;
+  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr);
+  padding: 14px 20px;
+}
+
+.kb-profile__row + .kb-profile__row {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.kb-profile dt {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+}
+
+.kb-profile dd {
+  margin: 0;
+  font-size: 14px;
+}

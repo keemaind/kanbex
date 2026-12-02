@@ -9,15 +9,13 @@
   /* Бренд-палитра Kanbex (бриф на редизайн, 2026-11). */
   --kb-color-lilac: #9995FF;
   --kb-color-lilac-soft: #ECEAFF;
-  --kb-color-purple: #6252E8;
   --kb-color-coral: #FF7777;
   --kb-color-coral-soft: #FFE5E5;
   --kb-color-green: #42E65A;
   --kb-color-green-soft: #DFF8E3;
-  --kb-color-white: #FFFFFF;
-  --kb-color-workspace: #E4DFF9;
-  --kb-color-ink: #17172B;
-  --kb-color-ink-secondary: #777793;
+  /* Тёмные чернила для текста поверх ярких бренд-акцентов (обе темы). */
+  --kb-color-on-coral: #4A0D0D;
+  --kb-color-on-green: #0A4013;
 }
 
 .kb-logo {

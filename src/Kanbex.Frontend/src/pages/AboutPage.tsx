@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 
 import { GitHubIcon } from '@/shared/ui'
 
+import styles from './AboutPage.module.css'
+
 const repositoryUrl = 'https://github.com/keemaind/kanbex'
 
 /** Упрощённые SVG-знаки технологий: рисуются currentColor, поэтому
@@ -161,19 +163,19 @@ const techStack: readonly { name: string; icon: ReactNode }[] = [
 /** Страница о проекте: краткое описание и технические детали. */
 export function AboutPage() {
   return (
-    <div className="kb-page kb-about">
+    <div className="kb-page">
       <h1 className="kb-page__title">О Kanbex</h1>
-      <p className="kb-about__version">Версия {__APP_VERSION__}</p>
+      <p className={styles.version}>Версия {__APP_VERSION__}</p>
 
-      <section className="kb-about__intro" aria-labelledby="kb-about-intro-title">
-        <h2 className="kb-about__dev-title" id="kb-about-intro-title">
+      <section className={styles.intro} aria-labelledby="kb-about-intro-title">
+        <h2 className={styles.devTitle} id="kb-about-intro-title">
           Что такое Kanbex и зачем он нужен
         </h2>
-        <p className="kb-about__intro-lead">
+        <p className={styles.introLead}>
           Kanbex — учебный Kanban-симулятор: доска, на которой работа движется по
           этапам, а перегрузка видна сразу.
         </p>
-        <dl className="kb-about__facts">
+        <dl className={styles.facts}>
           <div>
             <dt>Что это</dt>
             <dd>Веб-доска с колонками, карточками, приоритетами и WIP-лимитами.</dd>
@@ -199,17 +201,17 @@ export function AboutPage() {
         </dl>
       </section>
 
-      <section className="kb-about__dev" aria-labelledby="kb-about-dev-title">
-        <h2 className="kb-about__dev-title" id="kb-about-dev-title">
+      <section className={styles.dev} aria-labelledby="kb-about-dev-title">
+        <h2 className={styles.devTitle} id="kb-about-dev-title">
           Для разработчиков
         </h2>
-        <p className="kb-about__dev-text">
+        <p className={styles.devText}>
           Kanbex — open source. В репозитории лежат исходники сервера, клиента и
           тестов: фронтенд на React 19 + TypeScript (Vite, Jest), бэкенд на .NET 10
           с ASP.NET Core, Entity Framework Core и SQLite, интеграционные тесты на xUnit.
         </p>
         <a
-          className="kb-about__github"
+          className={styles.github}
           href={repositoryUrl}
           target="_blank"
           rel="noreferrer"
@@ -218,9 +220,9 @@ export function AboutPage() {
           <GitHubIcon />
           keemaind/kanbex
         </a>
-        <ul className="kb-about__tech" aria-label="Технологии проекта">
+        <ul className={styles.tech} aria-label="Технологии проекта">
           {techStack.map((tech) => (
-            <li key={tech.name} className="kb-about__tech-item">
+            <li key={tech.name} className={styles.techItem}>
               {tech.icon}
               {tech.name}
             </li>

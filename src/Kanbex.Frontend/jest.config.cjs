@@ -11,6 +11,7 @@ module.exports = {
     '^.+\\.[jt]sx?$': ['babel-jest', { configFile: path.join(__dirname, 'babel.config.cjs') }],
   },
   moduleNameMapper: {
+    '\\.css$': '<rootDir>/src/test/styleStub.cjs',
     '^@/(.*)\\.js$': '<rootDir>/src/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
     '^(\\.{1,2}/.*)\\.js$': '$1',

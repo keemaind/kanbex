@@ -1,0 +1,10 @@
+/* ---------- Настройки ---------- */
+
+.kb-settings {
+  flex: 1;
+}
+
+.kb-settings .kb-theme-card {
+  width: 100%;
+  max-width: none;
+}

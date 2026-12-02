@@ -1,0 +1,150 @@
+/* ---------- Вход и регистрация ---------- */
+
+.kb-auth-page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+/* Сплит-лейаут входа: брендовая панель + форма. */
+.kb-auth-page--split {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.kb-auth__aside {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.kb-auth__aside-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: clamp(32px, 5vw, 64px);
+}
+
+.kb-auth__aside-title {
+  margin: 8px 0 0;
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.kb-auth__aside-text {
+  max-width: 36ch;
+  margin: 0;
+  color: color-mix(in srgb, var(--md-sys-color-on-primary) 85%, transparent);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.kb-auth__shape {
+  position: absolute;
+  color: var(--md-sys-color-on-primary);
+  opacity: 0.22;
+}
+
+.kb-auth__shape--1 {
+  width: 516px;
+  right: -100px;
+  bottom: -229px;
+}
+
+.kb-auth__shape--2 {
+  width: 426px;
+  top: -142px;
+  right: 373px;
+}
+
+.kb-auth {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 32px 16px 56px;
+}
+
+@media (max-width: 959px) {
+  .kb-auth-page--split {
+    grid-template-columns: 1fr;
+  }
+
+  .kb-auth__aside-inner {
+    padding: 24px 16px;
+    gap: 10px;
+  }
+
+  .kb-auth__aside-text {
+    max-width: none;
+  }
+
+  .kb-auth__shape {
+    display: none;
+  }
+}
+
+.kb-auth__card {
+  display: flex;
+  width: min(100%, 420px);
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-extra-large, 28px);
+  background: var(--md-sys-color-surface-container-low);
+  box-shadow: var(--md-sys-elevation-shadow-level1);
+}
+
+.kb-auth__brand {
+  display: flex;
+  align-items: center;
+}
+
+.kb-auth__title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.kb-auth__lead {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.kb-auth__note {
+  margin: 0;
+  font-size: 13px;
+}
+
+.kb-auth__footer {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+}
+
+.kb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.kb-form > * {
+  width: 100%;
+}
+
+.kb-form__error {
+  margin: 0;
+  color: var(--md-sys-color-error, #ba1a1a);
+  font-size: 13px;
+  line-height: 1.5;
+}

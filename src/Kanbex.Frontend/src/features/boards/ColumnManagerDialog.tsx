@@ -166,7 +166,11 @@ export function ColumnManagerDialog({ columns, onApply, onCancel }: ColumnManage
     >
       <div className="kb-column-editor">
         {rows.map((row, index) => (
-          <div className="kb-column-editor__row" key={row.id} data-stage={index % 3}>
+          <div
+            className="kb-column-editor__row"
+            key={row.id}
+            data-stage={rows.length > 1 && index === rows.length - 1 ? 2 : index === 0 ? 0 : 1}
+          >
             <span className="kb-column-editor__order" aria-hidden="true">
               {index + 1}
             </span>
