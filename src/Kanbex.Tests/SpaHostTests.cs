@@ -23,6 +23,7 @@ public sealed class SpaHostTests : IClassFixture<KanbexApiFactory>
     [InlineData("/board/11111111-1111-1111-1111-111111111111")]
     [InlineData("/boards/11111111-1111-1111-1111-111111111111")]
     [InlineData("/share/11111111-1111-1111-1111-111111111111")]
+    [InlineData("/library")]
     [InlineData("/missing-page")]
     public async Task ClientRoutes_ServeSpaHost(string path)
     {

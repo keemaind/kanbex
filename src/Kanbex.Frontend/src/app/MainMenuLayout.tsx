@@ -4,7 +4,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 
 import { useAuth } from '@/features/auth'
 import { getInitials } from '@/shared/lib'
-import { FolderIcon, HomeIcon, InfoIcon, MenuIcon, MenuOpenIcon, SettingsIcon } from '@/shared/ui'
+import { FolderIcon, HomeIcon, InfoIcon, MenuIcon, MenuOpenIcon, NoteIcon, SettingsIcon } from '@/shared/ui'
 import {
   AppIconButton,
   AppNavigationRail,
@@ -16,6 +16,7 @@ const destinations = [
   { value: 'home', label: 'Главная', path: '/home', icon: <HomeIcon /> },
   { value: 'projects', label: 'Проекты', path: '/boards', icon: <FolderIcon /> },
   { value: 'about', label: 'Kanbex', path: '/about', icon: <InfoIcon /> },
+  { value: 'library', label: 'Библиотека', path: '/library', icon: <NoteIcon /> },
   { value: 'settings', label: 'Настройки', path: '/settings', icon: <SettingsIcon /> },
 ] as const
 
@@ -31,6 +32,7 @@ function getActiveDestination(pathname: string): string {
     return 'projects'
   }
   if (pathname === '/about') return 'about'
+  if (pathname === '/library') return 'library'
   if (pathname === '/settings') return 'settings'
 
   return ''

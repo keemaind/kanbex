@@ -26,6 +26,7 @@ const BoardPage = lazy(() => import('@/pages/BoardPage.js').then((module) => ({ 
 const BoardsPage = lazy(() => import('@/pages/BoardsPage.js').then((module) => ({ default: module.BoardsPage })))
 const ProfilePage = lazy(() => import('@/pages/ProfilePage.js').then((module) => ({ default: module.ProfilePage })))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage.js').then((module) => ({ default: module.SettingsPage })))
+const LibraryPage = lazy(() => import('@/pages/library/LibraryPage.js').then((module) => ({ default: module.LibraryPage })))
 const PublicBoardPage = lazy(() =>
   import('@/pages/PublicBoardPage.js').then((module) => ({ default: module.PublicBoardPage })),
 )
@@ -105,6 +106,14 @@ export function AppRouter() {
           element={
             <Suspense fallback={<PageFallback />}>
               <ProfilePage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/library"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <LibraryPage />
             </Suspense>
           }
         />
