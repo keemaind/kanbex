@@ -34,3 +34,6 @@ appsettings.Local.json
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Reference sample provided with the assignment (not part of the solution)
+example/

@@ -1,5 +1,3 @@
-const path = require('node:path')
-
 /** Конфигурация Jest для библиотеки общих компонентов. */
 module.exports = {
   rootDir: __dirname,
@@ -8,7 +6,15 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/src/test/setup.tsx'],
   restoreMocks: true,
   transform: {
-    '^.+\\.[jt]sx?$': ['babel-jest', { configFile: path.join(__dirname, 'babel.config.cjs') }],
+    '^.+\\.[jt]sx?$': ['babel-jest', {
+      configFile: false,
+      babelrc: false,
+      presets: [
+        ['@babel/preset-env', { targets: { node: 'current' } }],
+        ['@babel/preset-react', { runtime: 'automatic' }],
+        '@babel/preset-typescript',
+      ],
+    }],
   },
   moduleNameMapper: {
     '^(\\.{1,2}/.*)\\.js$': '$1',

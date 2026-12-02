@@ -20,7 +20,7 @@ jest.mock('@/shared/api', () => ({
 
 const api = jest.mocked(authApi)
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const demoUser: CurrentUser = {
   id: 'user-1',

@@ -27,9 +27,19 @@ public sealed class ViteAssets(IWebHostEnvironment environment, IConfiguration c
     {
         var devServer = (configuration["Vite:DevServerUrl"] ?? DefaultDevServerUrl).TrimEnd('/');
 
-        return $"""
-            <script type="module" src="{devServer}/@vite/client"></script>
-            <script type="module" src="{devServer}/src/main.tsx"></script>
+        // @vitejs/plugin-react требует preamble React Refresh до загрузки
+        // модулей. Vite вставляет его в index.html сам, но Razor-хост
+        // рендерит теги вручную, поэтому preamble выводится здесь.
+        return $$"""
+            <script type="module">
+            import RefreshRuntime from "{{devServer}}/@react-refresh"
+            RefreshRuntime.injectIntoGlobalHook(window)
+            window.$RefreshReg$ = () => {}
+            window.$RefreshSig$ = () => (type) => type
+            window.__vite_plugin_react_preamble_installed__ = true
+            </script>
+            <script type="module" src="{{devServer}}/@vite/client"></script>
+            <script type="module" src="{{devServer}}/src/main.tsx"></script>
             """;
     }
 

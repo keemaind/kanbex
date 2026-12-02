@@ -66,8 +66,7 @@ Kanbex — учебный цифровой симулятор Kanban-систе�
 │   │   ├── public/favicon.svg
 │   │   ├── index.html                         # только dev/standalone
 │   │   ├── vite.config.ts
-│   │   ├── jest.config.cjs
-│   │   ├── babel.config.cjs
+│   │   ├── jest.config.cjs                   # Babel-пресеты заданы inline
 │   │   └── eslint.config.js
 │   ├── Kanbex.UI/
 │   │   ├── src/
@@ -99,7 +98,7 @@ Frontend не лежит внутри backend: исходники и сборк�
 - ASP.NET Core Identity регистрирует пользователей, создаёт/завершает сессии и предоставляет текущего пользователя.
 - `[Authorize]` и проверка владельца защищают личные доски и каждую операцию API.
 - `Program.cs` конфигурирует MVC, API, Identity, EF Core SQLite, middleware и `ViteAssets`.
-- `Services/ViteAssets.cs` рендерит теги Vite: в Development — модули dev-сервера (`Vite:DevServerUrl`, по умолчанию `http://localhost:5173`), в Production — хешированные JS/CSS из `wwwroot/app/manifest.json` с понятной ошибкой при отсутствии манифеста или entry.
+- `Services/ViteAssets.cs` рендерит теги Vite: в Development — preamble React Refresh и модули dev-сервера (`Vite:DevServerUrl`, по умолчанию `http://localhost:5173`), в Production — хешированные JS/CSS из `wwwroot/app/manifest.json` с понятной ошибкой при отсутствии манифеста или entry.
 
 ### 4.2. Kanbex.Frontend — React-приложение
 
@@ -188,7 +187,7 @@ JSON использует `camelCase`, приоритеты — строки `lo
 - `Kanbex.Frontend/vite.config.ts` собирает в `dist` с `base: '/app/'` и `manifest: 'manifest.json'`, entry — `src/main.tsx`; в dev `base` — `/`, запросы `/api` и `/uploads` проксируются на `http://localhost:5130`.
 - `npm run build:backend --workspace @kanbex/frontend` выполняет `tsc -b && vite build` и копирует `dist` в `Kanbex.Backend/wwwroot/app` (`scripts/copy-to-backend.mjs`, каталог предварительно очищается).
 - `_Layout.cshtml` подключает `@inject Kanbex.Backend.Services.ViteAssets ViteAssets` и `@Html.Raw(ViteAssets.Render())`.
-- Development: `ViteAssets` рендерит `<script type="module">` dev-сервера (`@vite/client` и `src/main.tsx`); HMR работает при открытии `http://localhost:5173` или через backend-хост.
+- Development: `ViteAssets` рендерит preamble React Refresh и `<script type="module">` dev-сервера (`@vite/client` и `src/main.tsx`); HMR работает при открытии `http://localhost:5173` или через backend-хост.
 - Production: `ViteAssets` читает `wwwroot/app/manifest.json`, находит entry `src/main.tsx` и рендерит хешированные JS и CSS; при отсутствии манифеста или entry бросается понятная ошибка.
 - React управляет DOM внутри `<div id="root">`; MVC/Razor остаётся серверным хостом страницы. `index.html` frontend нужен только для dev/standalone.
 - Dev-сценарии: (1) `dotnet run --project src/Kanbex.Backend --launch-profile http` + `npm run dev --workspace @kanbex/frontend`, открывать `http://localhost:5130`; (2) только Vite — `http://localhost:5173` с проксированием API на backend.
@@ -213,6 +212,7 @@ JSON использует `camelCase`, приоритеты — строки `lo
 | ESLint, typescript-eslint | 9.39.5 / 8.72+ | frontend, UI | Стиль и типизированные правила. |
 | `eslint-plugin-import` | 2.32.0 | frontend, UI | Порядок импортов. |
 | `eslint-plugin-jsx-a11y` | 6.10.2 | frontend, UI | Доступность JSX (aria, label, control). |
+| `eslint-plugin-react`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` | 7.37.5 / 7.1.1 / 0.5.8 | frontend, UI | React-правила, правила хуков и Fast Refresh. |
 | xUnit, Microsoft.AspNetCore.Mvc.Testing | актуальные | `Kanbex.Tests` | Интеграционные тесты MVC/API и `ViteAssets`. |
 
 `Kanbex.UI` использует React и `m3-expressive-react` как peer-зависимости, чтобы не включать дубли React.
@@ -273,7 +273,7 @@ RequireAuth + MainMenuLayout
 | `npm test` | `jest` | `jest` |
 | `npm run test:coverage` | `jest --coverage` | `jest --coverage` |
 
-ESLint настроен на 2 пробела, запрет `;`, пустых строк, `any`, прямых импортов `m3-expressive-react`, а также правила `jsx-a11y` для контролов, подписей и aria. Coverage `@kanbex/ui` — порог 70% в `jest.config.cjs`; фактическое покрытие компонентов выше.
+ESLint настроен на 2 пробела, запрет `;`, пустых строк, `any`, прямых импортов `m3-expressive-react`, а также правила `jsx-a11y` для контролов, подписей и aria и правила `react-hooks`/`react-refresh`. Coverage `@kanbex/ui` — порог 70% в `jest.config.cjs`; фактическое покрытие компонентов выше.
 
 ## 11. Сборка и CI
 

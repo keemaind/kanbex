@@ -8,7 +8,7 @@ import { accentPresets, ThemeSettingsProvider, useThemeSettings } from './themeS
 
 import type { Root } from 'react-dom/client'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 function ThemeProbe() {
   const { mode, seed, activeId, setMode, selectTheme } = useThemeSettings()

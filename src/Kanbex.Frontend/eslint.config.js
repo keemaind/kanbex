@@ -1,6 +1,9 @@
 import js from '@eslint/js'
 import importPlugin from 'eslint-plugin-import'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
+import react from 'eslint-plugin-react'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
@@ -9,7 +12,12 @@ export default tseslint.config(
     ignores: ['coverage/**', 'dist/**', 'node_modules/**', '../Kanbex.Backend/wwwroot/app/**'],
   },
   {
-    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    extends: [
+      js.configs.recommended,
+      ...tseslint.configs.recommended,
+      reactHooks.configs.flat['recommended-latest'],
+      reactRefresh.configs.vite,
+    ],
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
       ecmaVersion: 2022,
@@ -22,8 +30,17 @@ export default tseslint.config(
     plugins: {
       import: importPlugin,
       'jsx-a11y': jsxA11y,
+      react,
     },
     rules: {
+      // Хуки данных намеренно сбрасывают состояние перед запросом в effect;
+      // правило React Compiler об этом конфликтует с текущей архитектурой.
+      'react-hooks/set-state-in-effect': 'off',
+      // Провайдеры и UI-модули колокируют хуки и константы рядом с компонентом.
+      'react-refresh/only-export-components': ['error', {
+        allowConstantExport: true,
+        allowExportNames: ['useAuth', 'useThemeSettings', 'accentPresets', 'tagColorPresets', 'shapeSequence'],
+      }],
       'jsx-a11y/alt-text': 'error',
       'jsx-a11y/aria-props': 'error',
       'jsx-a11y/aria-proptypes': 'error',
