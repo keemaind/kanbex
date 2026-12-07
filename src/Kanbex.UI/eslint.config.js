@@ -81,6 +81,7 @@ export default tseslint.config(
       indent: ['error', 2, { SwitchCase: 1 }],
       'no-multiple-empty-lines': ['error', { max: 1, maxBOF: 0, maxEOF: 0 }],
       'no-trailing-spaces': 'error',
+      'lines-between-class-members': ['error', 'always', { exceptAfterSingleLine: true }],
       'padded-blocks': ['error', 'never'],
       'padding-line-between-statements': [
         'error',

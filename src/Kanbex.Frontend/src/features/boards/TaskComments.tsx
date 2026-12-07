@@ -57,7 +57,6 @@ export function TaskComments({ boardId, taskId, currentUserId, isCreator, onCoun
         if (!active) return
         setComments(list)
         setLoadError(null)
-        onCountChangeRef.current(list.length)
       })
       .catch((cause: unknown) => {
         if (active) setLoadError(describeApiError(cause))
@@ -67,6 +66,13 @@ export function TaskComments({ boardId, taskId, currentUserId, isCreator, onCoun
       active = false
     }
   }, [boardId, taskId, reloadToken])
+
+  // Счётчик на карточке обновляется после коммита состояния, а не во время
+  // рендера TaskComments: иначе React предупреждает об обновлении BoardPage
+  // из другого компонента.
+  useEffect(() => {
+    if (comments !== null) onCountChangeRef.current(comments.length)
+  }, [comments])
 
   const canDelete = (comment: Comment): boolean =>
     comment.authorId === currentUserId || isCreator
@@ -88,13 +94,7 @@ export function TaskComments({ boardId, taskId, currentUserId, isCreator, onCoun
     try {
       const created = await createComment(boardId, taskId, trimmed)
 
-      setComments((current) => {
-        const next = current ? [...current, created] : [created]
-
-        onCountChangeRef.current(next.length)
-
-        return next
-      })
+      setComments((current) => (current ? [...current, created] : [created]))
       setContent('')
     } catch (cause) {
       setContentError(describeApiError(cause))
@@ -108,13 +108,7 @@ export function TaskComments({ boardId, taskId, currentUserId, isCreator, onCoun
 
     try {
       await deleteComment(boardId, taskId, comment.id)
-      setComments((current) => {
-        const next = current ? current.filter((item) => item.id !== comment.id) : []
-
-        onCountChangeRef.current(next.length)
-
-        return next
-      })
+      setComments((current) => (current ? current.filter((item) => item.id !== comment.id) : []))
     } catch (cause) {
       setContentError(describeApiError(cause))
     } finally {

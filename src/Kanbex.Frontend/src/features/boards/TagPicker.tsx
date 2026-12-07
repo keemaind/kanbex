@@ -144,7 +144,7 @@ export function TagPicker({ boardId, task, isCreator, onTagsChange }: TagPickerP
             <AppTextField
               className="kb-tag-picker__name"
               label="Новый тег"
-              name="tagName"
+              name="newTagName"
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
               maxLength={64}

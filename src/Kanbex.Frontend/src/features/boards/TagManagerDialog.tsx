@@ -149,7 +149,7 @@ export function TagManagerDialog({ boardId, onTagUpdated, onTagDeleted, onClose 
             <AppTextField
               className="kb-tag-manager__name"
               label="Новый тег"
-              name="tagName"
+              name="newTagName"
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
               maxLength={64}
@@ -192,7 +192,7 @@ export function TagManagerDialog({ boardId, onTagUpdated, onTagDeleted, onClose 
                         <AppTextField
                           className="kb-tag-manager__name"
                           label="Имя тега"
-                          name="tagName"
+                          name="editTagName"
                           value={editName}
                           onChange={(event) => setEditName(event.target.value)}
                           maxLength={64}
