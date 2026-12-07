@@ -1,0 +1,25 @@
+/* Стили клиентского приложения Kanbex: точка входа.
+   Порядок импортов повторяет исходный cascade монолитного styles.css;
+   каждый файл принадлежит своему слою (shared/features/pages/app). */
+
+@import './shared/styles/tokens.css';
+@import './shared/styles/base.css';
+@import './features/boards/styles/projects-toolbar.css';
+@import './features/boards/styles/workspace.css';
+@import './features/boards/styles/board.css';
+@import './features/boards/styles/task.css';
+@import './features/boards/styles/task-extras.css';
+@import './features/boards/styles/comments.css';
+@import './features/boards/styles/tags.css';
+@import './features/boards/styles/board-settings.css';
+@import './features/boards/styles/public.css';
+@import './features/profile/styles/profile.css';
+@import './features/auth/styles/auth.css';
+@import './features/boards/styles/column-editor.css';
+@import './app/styles/menu.css';
+@import './pages/styles/home.css';
+@import './features/theme/styles/theme.css';
+@import './pages/styles/settings.css';
+@import './features/profile/styles/account.css';
+@import './features/boards/styles/project-row.css';
+@import './features/boards/styles/members.css';

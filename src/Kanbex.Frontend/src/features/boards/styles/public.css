@@ -1,0 +1,91 @@
+/* ---------- Публичная доска ---------- */
+
+.kb-public {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 24px 40px;
+}
+
+.kb-public__header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kb-public__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kb-public__brand-name {
+  color: var(--md-sys-color-primary);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.kb-public__title {
+  margin: 8px 0 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.kb-public__lead {
+  max-width: 90ch;
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.kb-public__footer {
+  margin-top: 4px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 13px;
+}
+
+.kb-public__footer a {
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.kb-public__footer a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .kb-public {
+    padding: 20px 12px 28px;
+  }
+
+  .kb-public__title {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kb-tag-picker__form-row,
+  .kb-tag-manager__create-row,
+  .kb-tag-manager__edit-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .kb-color-picker__dot {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kb-form__row {
+    grid-template-columns: 1fr;
+  }
+}

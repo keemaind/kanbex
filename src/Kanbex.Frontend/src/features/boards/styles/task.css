@@ -1,0 +1,241 @@
+/* ---------- Карточка задачи ---------- */
+
+.kb-task {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--kb-color-panel);
+  box-shadow: var(--md-sys-elevation-shadow-level1);
+  transition: box-shadow 120ms ease, opacity 120ms ease;
+}
+
+/* Клик по карточке открывает подробности; наведение слегка приподнимает её. */
+.kb-task--clickable {
+  cursor: pointer;
+}
+
+.kb-task--clickable:hover {
+  box-shadow: var(--md-sys-elevation-shadow-level2);
+}
+
+.kb-task--dragging {
+  opacity: 0.4;
+}
+
+.kb-task--overlay {
+  width: 280px;
+  box-shadow: var(--md-sys-elevation-shadow-level3);
+  cursor: grabbing;
+}
+
+.kb-task__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.kb-task__check {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--kb-color-green);
+  color: var(--kb-color-on-green);
+}
+
+.kb-task__check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.kb-task__title {
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+.kb-task__title:hover {
+  color: var(--md-sys-color-primary);
+}
+
+.kb-task--done .kb-task__title {
+  color: var(--md-sys-color-on-surface-variant);
+  text-decoration: line-through;
+}
+
+.kb-task__title-static {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.kb-task__drag {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: grab;
+  opacity: 0.45;
+  transition: opacity 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.kb-task__drag:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 18%, var(--kb-color-panel));
+  color: var(--md-sys-color-primary);
+  opacity: 1;
+}
+
+.kb-task__drag:disabled {
+  cursor: default;
+  opacity: 0.25;
+}
+
+.kb-task__drag svg {
+  width: 18px;
+  height: 18px;
+}
+
+.kb-task__description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.kb-task__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.kb-task-meta {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+}
+
+.kb-task-meta dt {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.kb-task-meta dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.kb-task__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kb-task__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--kb-tag-color, var(--md-sys-color-primary)) 16%, var(--kb-color-panel));
+  color: var(--kb-tag-color, var(--md-sys-color-primary));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.kb-task__meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12.5px;
+}
+
+.kb-task__meta-item svg {
+  width: 14px;
+  height: 14px;
+}
+
+.kb-task__meta-item--overdue {
+  color: var(--md-sys-color-error);
+  font-weight: 600;
+}
+
+.kb-task__date {
+  margin-left: auto;
+}
+
+/* Исполнитель: кружок с аватаром (или инициалами) и имя. Своя задача —
+   акцентная обводка аватара и имя «Вы». */
+.kb-task__assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12.5px;
+}
+
+.kb-task__assignee-avatar {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.kb-task__assignee--mine {
+  color: var(--md-sys-color-primary);
+  font-weight: 600;
+}
+
+.kb-task__assignee--mine .kb-task__assignee-avatar {
+  box-shadow: 0 0 0 2px var(--md-sys-color-primary);
+}
+
+.kb-task__comments {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 12.5px;
+}
+
+.kb-task__comments svg {
+  width: 14px;
+  height: 14px;
+}

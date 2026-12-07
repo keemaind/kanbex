@@ -1,0 +1,19 @@
+/* Поверхности приложения: переключаются темой — атрибут data-theme-mode
+   на <html> выставляет ThemeSettingsProvider. ВАЖНО: html и body находятся
+   ВНЕ обёртки ThemeProvider, поэтому scheme-переменные --md-sys-color-*
+   там недоступны — для body цвета переключаются статично. Всё, что внутри
+   провайдера (.kb-menu и глубже), может использовать scheme-роли напрямую. */
+:root {
+  --kb-color-app-bg: #E4DFF9;
+  --kb-color-on-app-bg: #17172B;
+  --kb-color-panel: #FFFFFF;
+  /* База для затемнения (светлая) или осветления (тёмная) цветных текстов. */
+  --kb-color-panel-mix: #17172B;
+}
+
+html[data-theme-mode='dark'] {
+  --kb-color-app-bg: #17141F;
+  --kb-color-on-app-bg: #E6E1E9;
+  --kb-color-panel: #221E2E;
+  --kb-color-panel-mix: #FFFFFF;
+}
