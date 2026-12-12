@@ -23,8 +23,8 @@ module.exports = {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
   collectCoverageFrom: [
-    'src/features/boards/boardLogic.ts',
-    'src/features/boards/pluralize.ts',
+    'src/features/boards/lib/boardLogic.ts',
+    'src/features/boards/lib/pluralize.ts',
   ],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'html', 'lcov'],

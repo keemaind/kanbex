@@ -4,7 +4,7 @@ import type { BoardSummary, ProjectRole } from '@/shared/types'
 import { ClockIcon, FolderIcon, MoreIcon } from '@/shared/ui'
 import { AppIconButton, AppLinearProgress, AppMenu, AppMenuItem, StatusBadge } from '@kanbex/ui'
 
-import { describeUpdatedAt, getProjectProgress } from './projectSummary.js'
+import { describeUpdatedAt, getProjectProgress } from '../lib/projectSummary.js'
 
 export interface ProjectRowProps {
   project: BoardSummary

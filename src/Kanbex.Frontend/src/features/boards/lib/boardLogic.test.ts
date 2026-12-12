@@ -133,14 +133,15 @@ describe('addTaskToColumn', () => {
     const source = board()
     const result = addTaskToColumn(source, 'todo', { title: '  Новая задача  ' })
 
-    expect(result.rejection).toBeUndefined()
+    if (!result.task) throw new Error('Карточка должна быть создана')
+
     expect(result.task).toMatchObject({
       title: 'Новая задача',
       description: '',
       priority: 'medium',
       order: 2,
     })
-    expect(result.task?.id).toEqual(expect.any(String))
+    expect(result.task.id).toEqual(expect.any(String))
     expect(result.board.columns[0].tasks.map((item) => item.title)).toEqual([
       'Задача a',
       'Задача b',
@@ -190,8 +191,8 @@ describe('moveTaskToColumn', () => {
   it('moves a task and recalculates order in both columns', () => {
     const result = moveTaskToColumn(board(), 'a', 'done')
 
-    expect(result.moved).toBe(true)
-    expect(result.rejection).toBeUndefined()
+    if (!result.moved) throw new Error('Карточка должна быть перемещена')
+
     expect(result.targetColumnId).toBe('done')
     expect(result.board.columns[0].tasks.map((item) => item.id)).toEqual(['b'])
     expect(result.board.columns[0].tasks[0].order).toBe(0)
@@ -260,7 +261,8 @@ describe('deleteTaskFromBoard', () => {
   it('removes the card and reindexes the remaining ones', () => {
     const result = deleteTaskFromBoard(board(), 'a')
 
-    expect(result.deleted).toBe(true)
+    if (!result.deleted) throw new Error('Карточка должна быть удалена')
+
     expect(result.board.columns[0].tasks.map((item) => item.id)).toEqual(['b'])
     expect(result.board.columns[0].tasks[0].order).toBe(0)
   })
@@ -270,7 +272,7 @@ describe('deleteTaskFromBoard', () => {
     const result = deleteTaskFromBoard(source, 'missing')
 
     expect(result.deleted).toBe(false)
-    expect(result.board).toBe(source)
+    expect(source.columns[0].tasks).toHaveLength(2)
   })
 })
 
@@ -380,6 +382,9 @@ describe('task metadata fields', () => {
     if (!prepared) throw new Error('updateTaskInBoard returned null')
 
     const moved = moveTaskToColumn(prepared, 'a', 'done')
+
+    if (!moved.moved) throw new Error('Карточка должна быть перемещена')
+
     const movedTask = moved.board.columns.find((item) => item.id === 'done')?.tasks.find((item) => item.id === 'a')
 
     expect(movedTask).toMatchObject({

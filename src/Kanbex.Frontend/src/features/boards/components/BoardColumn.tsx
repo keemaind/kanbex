@@ -4,8 +4,8 @@ import type { BoardColumn as BoardColumnModel, BoardMember, TaskCard as TaskCard
 import { NoteIcon } from '@/shared/ui'
 import { AppButton } from '@kanbex/ui'
 
-import { canAcceptTask, getWipState, isTaskCompleted } from './boardLogic.js'
 import { TaskCard } from './TaskCard.js'
+import { canAcceptTask, getWipState, isTaskCompleted } from '../lib/boardLogic.js'
 
 export interface BoardColumnProps {
   column: BoardColumnModel

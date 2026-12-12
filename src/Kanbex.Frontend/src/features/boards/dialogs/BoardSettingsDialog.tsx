@@ -4,8 +4,8 @@ import type { FormEvent } from 'react'
 import type { Board } from '@/shared/types'
 import { AppDialog, AppTextField } from '@kanbex/ui'
 
-import { BoardMembersSection } from './BoardMembersSection.js'
-import { ShareBoardSection } from './ShareBoardSection.js'
+import { BoardMembersSection } from '../components/BoardMembersSection.js'
+import { ShareBoardSection } from '../components/ShareBoardSection.js'
 
 export interface BoardDetailsValues {
   title: string

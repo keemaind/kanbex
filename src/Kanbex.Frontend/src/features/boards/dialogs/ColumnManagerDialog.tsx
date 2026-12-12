@@ -4,8 +4,8 @@ import type { FormEvent } from 'react'
 import type { BoardColumn } from '@/shared/types'
 import { AppButton, AppDialog, AppTextField } from '@kanbex/ui'
 
-import { createId } from './boardLogic.js'
-import { pluralize } from './pluralize.js'
+import { createId } from '../lib/boardLogic.js'
+import { pluralize } from '../lib/pluralize.js'
 
 export interface ColumnManagerDialogProps {
   columns: BoardColumn[]

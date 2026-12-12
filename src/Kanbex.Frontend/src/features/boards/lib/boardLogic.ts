@@ -15,11 +15,75 @@ export interface NewTaskInput {
   estimate?: number | null
 }
 
-export interface AddTaskResult {
+/** Причина, по которой карточку не удалось добавить в колонку. */
+export type AddTaskRejection = 'invalid-title' | 'not-found' | 'wip-limit'
+
+/**
+ * Результат добавления: успех возвращает созданную карточку и обновлённую
+ * доску, отказ — только причину. При отказе доска остаётся прежней.
+ */
+export type AddTaskResult =
+  | { task: TaskCard; board: Board }
+  | { task: null; rejection: AddTaskRejection }
+
+/** Прогресс доски: доля карточек, дошедших до финального этапа. */
+export interface BoardProgress {
+  /** Карточек в последней колонке — этапе «Готово». */
+  completed: number
+  /** Всего карточек на доске. */
+  total: number
+  /** Процент завершённых, округлённый до целого. */
+  percent: number
+}
+
+/** Причина отклонённого перемещения карточки. */
+export type MoveTaskRejection = 'wip-limit' | 'same-position' | 'not-found'
+
+/**
+ * Результат перемещения: успех возвращает обновлённую доску, отказ — причину
+ * и целевую колонку. При отказе доска остаётся прежней.
+ */
+export type MoveTaskResult =
+  | { moved: true; board: Board; targetColumnId: string }
+  | { moved: false; rejection: MoveTaskRejection; targetColumnId: string }
+
+/** Результат удаления: успех возвращает доску без карточки, отказ — только факт. */
+export type DeleteTaskResult =
+  | { deleted: true; board: Board }
+  | { deleted: false }
+
+export interface ClearTasksResult {
   board: Board
-  /** Созданная карточка или `null`, если добавление отклонено. */
-  task: TaskCard | null
-  rejection?: 'invalid-title' | 'not-found' | 'wip-limit'
+  /** Сколько карточек было удалено. */
+  cleared: number
+}
+
+function compareColumns(left: BoardColumn, right: BoardColumn): number {
+  return left.order - right.order
+}
+
+/** Последняя колонка потока — этап «Готово». */
+function getLastColumn(columns: BoardColumn[]): BoardColumn | undefined {
+  return columns.reduce<BoardColumn | undefined>(
+    (last, column) => (!last || column.order >= last.order ? column : last),
+    undefined,
+  )
+}
+
+/** Пересчитывает порядок карточек в колонке: 0, 1, 2, … */
+function reindex(tasks: TaskCard[]): TaskCard[] {
+  return tasks.map((task, order) => ({ ...task, order }))
+}
+
+/** Находит карточку и колонку, в которой она лежит. */
+function findTask(board: Board, taskId: string): { column: BoardColumn; task: TaskCard } | undefined {
+  for (const column of board.columns) {
+    const task = column.tasks.find((item) => item.id === taskId)
+
+    if (task) return { column, task }
+  }
+
+  return undefined
 }
 
 /** Рассчитывает состояние WIP-лимита колонки. */
@@ -39,38 +103,21 @@ export function canAcceptTask(column: BoardColumn): boolean {
   return column.wipLimit === null || column.tasks.length < column.wipLimit
 }
 
-/** Прогресс доски: доля карточек, дошедших до финального этапа. */
-export interface BoardProgress {
-  /** Карточек в последней колонке — этапе «Готово». */
-  completed: number
-  /** Всего карточек на доске. */
-  total: number
-  /** Процент завершённых, округлённый до целого. */
-  percent: number
-}
-
 /**
  * Считает прогресс по данным доски: завершённые — карточки последней
  * колонки потока, процент — их доля от общего числа.
  */
 export function getBoardProgress(board: Board): BoardProgress {
-  const ordered = [...board.columns].sort((left, right) => left.order - right.order)
-  const lastColumn = ordered.length > 0 ? ordered[ordered.length - 1] : undefined
-  const total = ordered.reduce((sum, column) => sum + column.tasks.length, 0)
-  const completed = lastColumn ? lastColumn.tasks.length : 0
+  const total = board.columns.reduce((sum, column) => sum + column.tasks.length, 0)
+  const completed = getLastColumn(board.columns)?.tasks.length ?? 0
   const percent = total === 0 ? 0 : Math.round((completed / total) * 100)
 
   return { completed, total, percent }
 }
 
-/**
- * Завершена ли карточка: она лежит в последней колонке потока —
- * этапе «Готово».
- */
+/** Завершена ли карточка: она лежит в последней колонке потока — этапе «Готово». */
 export function isTaskCompleted(task: TaskCard, column: BoardColumn, columns: BoardColumn[]): boolean {
-  const lastOrder = columns.reduce((max, candidate) => Math.max(max, candidate.order), Number.NEGATIVE_INFINITY)
-
-  return column.order === lastOrder && column.tasks.some((item) => item.id === task.id)
+  return getLastColumn(columns)?.id === column.id && column.tasks.some((item) => item.id === task.id)
 }
 
 /** Генерирует идентификатор для новых карточек и колонок. */
@@ -82,10 +129,6 @@ export function createId(): string {
   return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-function createTaskId(): string {
-  return createId()
-}
-
 /**
  * Добавляет задачу в конец колонки. Правила те же, что будут на сервере:
  * непустое название и свободный слот WIP-лимита. Исходная доска не меняется.
@@ -94,21 +137,21 @@ export function addTaskToColumn(board: Board, columnId: string, input: NewTaskIn
   const title = input.title.trim()
 
   if (title.length < 2) {
-    return { board, task: null, rejection: 'invalid-title' }
+    return { task: null, rejection: 'invalid-title' }
   }
 
   const column = board.columns.find((candidate) => candidate.id === columnId)
 
   if (!column) {
-    return { board, task: null, rejection: 'not-found' }
+    return { task: null, rejection: 'not-found' }
   }
 
   if (!canAcceptTask(column)) {
-    return { board, task: null, rejection: 'wip-limit' }
+    return { task: null, rejection: 'wip-limit' }
   }
 
   const task: TaskCard = {
-    id: createTaskId(),
+    id: createId(),
     title,
     description: input.description?.trim() ?? '',
     priority: input.priority ?? 'medium',
@@ -122,24 +165,16 @@ export function addTaskToColumn(board: Board, columnId: string, input: NewTaskIn
   }
 
   return {
+    task,
     board: {
       ...board,
       columns: board.columns.map((candidate) =>
-        candidate.id === columnId ? { ...candidate, tasks: [...candidate.tasks, task] } : candidate,
+        candidate.id === columnId
+          ? { ...candidate, tasks: reindex([...candidate.tasks, task]) }
+          : candidate,
       ),
     },
-    task,
   }
-}
-
-export interface MoveTaskResult {
-  board: Board
-  /** `true`, если состояние доски изменилось. */
-  moved: boolean
-  /** Причина отказа, если перемещение отклонено. */
-  rejection?: 'wip-limit' | 'same-position' | 'not-found'
-  /** Колонка, в которую планировалось перемещение. */
-  targetColumnId?: string
 }
 
 /**
@@ -148,63 +183,54 @@ export interface MoveTaskResult {
  * имитация для каркаса и мгновенной обратной связи.
  */
 export function moveTaskToColumn(board: Board, taskId: string, targetColumnId: string): MoveTaskResult {
-  const sourceColumn = board.columns.find((column) => column.tasks.some((task) => task.id === taskId))
+  const source = findTask(board, taskId)
   const targetColumn = board.columns.find((column) => column.id === targetColumnId)
 
-  if (!sourceColumn || !targetColumn) {
-    return { board, moved: false, rejection: 'not-found', targetColumnId }
+  if (!source || !targetColumn) {
+    return { moved: false, rejection: 'not-found', targetColumnId }
   }
 
-  if (sourceColumn.id === targetColumn.id) {
-    return { board, moved: false, rejection: 'same-position', targetColumnId }
+  if (source.column.id === targetColumn.id) {
+    return { moved: false, rejection: 'same-position', targetColumnId }
   }
 
   if (!canAcceptTask(targetColumn)) {
-    return { board, moved: false, rejection: 'wip-limit', targetColumnId }
-  }
-
-  const task = sourceColumn.tasks.find((item) => item.id === taskId)
-
-  if (!task) {
-    return { board, moved: false, rejection: 'not-found', targetColumnId }
+    return { moved: false, rejection: 'wip-limit', targetColumnId }
   }
 
   const columns = board.columns.map((column) => {
-    if (column.id === sourceColumn.id) {
+    if (column.id === source.column.id) {
       return {
         ...column,
-        tasks: column.tasks
-          .filter((item) => item.id !== taskId)
-          .map((item, index) => ({ ...item, order: index })),
+        tasks: reindex(column.tasks.filter((item) => item.id !== taskId)),
       }
     }
 
     if (column.id === targetColumn.id) {
-      const nextTasks: TaskCard[] = [...column.tasks, { ...task, order: column.tasks.length }]
-
-      return { ...column, tasks: nextTasks.map((item, index) => ({ ...item, order: index })) }
+      return { ...column, tasks: reindex([...column.tasks, source.task]) }
     }
 
     return column
   })
 
-  return { board: { ...board, columns }, moved: true, targetColumnId }
+  return { moved: true, board: { ...board, columns }, targetColumnId }
 }
 
 /** Следующая колонка в потоке — для доступного перемещения кнопкой. */
 export function getNextColumn(board: Board, columnId: string): BoardColumn | undefined {
-  const ordered = [...board.columns].sort((a, b) => a.order - b.order)
-  const index = ordered.findIndex((column) => column.id === columnId)
-
-  return index >= 0 ? ordered[index + 1] : undefined
+  return getAdjacentColumn(board, columnId, 1)
 }
 
 /** Предыдущая колонка в потоке. */
 export function getPreviousColumn(board: Board, columnId: string): BoardColumn | undefined {
-  const ordered = [...board.columns].sort((a, b) => a.order - b.order)
+  return getAdjacentColumn(board, columnId, -1)
+}
+
+function getAdjacentColumn(board: Board, columnId: string, offset: -1 | 1): BoardColumn | undefined {
+  const ordered = [...board.columns].sort(compareColumns)
   const index = ordered.findIndex((column) => column.id === columnId)
 
-  return index > 0 ? ordered[index - 1] : undefined
+  return index >= 0 ? ordered[index + offset] : undefined
 }
 
 /** Обновляет поля карточки, сохраняя её позицию и колонку. */
@@ -213,14 +239,14 @@ export function updateTaskInBoard(
   taskId: string,
   patch: Partial<Pick<TaskCard, 'title' | 'description' | 'priority' | 'assigneeId' | 'dueDate' | 'estimate'>>,
 ): Board | null {
-  const owner = board.columns.find((column) => column.tasks.some((task) => task.id === taskId))
+  const source = findTask(board, taskId)
 
-  if (!owner) return null
+  if (!source) return null
 
   return {
     ...board,
     columns: board.columns.map((column) =>
-      column.id === owner.id
+      column.id === source.column.id
         ? {
           ...column,
           tasks: column.tasks.map((task) => (task.id === taskId ? { ...task, ...patch } : task)),
@@ -230,39 +256,23 @@ export function updateTaskInBoard(
   }
 }
 
-export interface DeleteTaskResult {
-  board: Board
-  deleted: boolean
-}
-
 /** Удаляет карточку и пересчитывает порядок оставшихся в колонке. */
 export function deleteTaskFromBoard(board: Board, taskId: string): DeleteTaskResult {
-  const owner = board.columns.find((column) => column.tasks.some((task) => task.id === taskId))
+  const source = findTask(board, taskId)
 
-  if (!owner) return { board, deleted: false }
+  if (!source) return { deleted: false }
 
   return {
+    deleted: true,
     board: {
       ...board,
       columns: board.columns.map((column) =>
-        column.id === owner.id
-          ? {
-            ...column,
-            tasks: column.tasks
-              .filter((task) => task.id !== taskId)
-              .map((task, order) => ({ ...task, order })),
-          }
+        column.id === source.column.id
+          ? { ...column, tasks: reindex(column.tasks.filter((task) => task.id !== taskId)) }
           : column,
       ),
     },
-    deleted: true,
   }
-}
-
-export interface ClearTasksResult {
-  board: Board
-  /** Сколько карточек было удалено. */
-  cleared: number
 }
 
 /** Удаляет все карточки со всех колонок, сохраняя сами колонки и WIP-лимиты. */
@@ -272,7 +282,10 @@ export function clearAllTasksFromBoard(board: Board): ClearTasksResult {
   if (cleared === 0) return { board, cleared: 0 }
 
   return {
-    board: { ...board, columns: board.columns.map((column) => ({ ...column, tasks: [] })) },
+    board: {
+      ...board,
+      columns: board.columns.map((column) => (column.tasks.length === 0 ? column : { ...column, tasks: [] })),
+    },
     cleared,
   }
 }
@@ -280,7 +293,7 @@ export function clearAllTasksFromBoard(board: Board): ClearTasksResult {
 /** Приводит порядок колонок к непрерывной последовательности с нуля. */
 export function normalizeColumns(columns: BoardColumn[]): BoardColumn[] {
   return [...columns]
-    .sort((left, right) => left.order - right.order)
+    .sort(compareColumns)
     .map((column, order) => ({ ...column, order }))
 }
 

@@ -6,7 +6,7 @@ import { createTag, deleteTag, fetchTags, updateTag } from '@/shared/api'
 import type { Tag } from '@/shared/types'
 import { AppButton, AppDialog, AppTextField, LoadingState } from '@kanbex/ui'
 
-import { TagColorPicker } from './TagColorPicker.js'
+import { TagColorPicker } from '../components/TagColorPicker.js'
 
 export interface TagManagerDialogProps {
   boardId: string

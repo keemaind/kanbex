@@ -14,7 +14,7 @@ import {
   type AddTaskResult,
   type MoveTaskResult,
   type NewTaskInput,
-} from './boardLogic.js'
+} from '../lib/boardLogic.js'
 
 const AUTOSAVE_DELAY_MS = 900
 
@@ -29,6 +29,7 @@ export interface UseBoardResult {
   /** Роль текущего пользователя на доске; `null`, пока доска не загружена. */
   role: ProjectRole | null
   loading: boolean
+  /** Ошибка загрузки доски; ошибки сохранения находятся в `saveError`. */
   error: string | null
   saveError: string | null
   saving: boolean
@@ -70,6 +71,16 @@ export function useBoard(boardId: string): UseBoardResult {
   const [dirty, setDirty] = useState(false)
   const [lastMove, setLastMove] = useState<MoveTaskResult | null>(null)
   const revisionRef = useRef(0)
+  const savingRef = useRef(false)
+  const boardIdRef = useRef(boardId)
+
+  // Асинхронные операции сверяются с текущим boardId: результат запроса
+  // предыдущей доски не должен перезаписывать только что загруженную новую.
+  useEffect(() => {
+    boardIdRef.current = boardId
+  }, [boardId])
+
+  const isCurrentBoard = useCallback(() => boardIdRef.current === boardId, [boardId])
 
   const markDirty = useCallback(() => {
     revisionRef.current += 1
@@ -87,56 +98,81 @@ export function useBoard(boardId: string): UseBoardResult {
     setConflict(false)
     setSaveError(null)
     setError(null)
+    setLastMove(null)
 
-    void fetchBoard(boardId).then((loaded) => {
-      if (active) {
-        setBoard(loaded)
-        setError(null)
+    void (async () => {
+      try {
+        const loaded = await fetchBoard(boardId)
+
+        if (active) {
+          setBoard(loaded)
+          setError(null)
+        }
+      } catch (cause) {
+        if (active) {
+          setBoard(null)
+          setError(messageOf(cause, 'Не удалось загрузить доску.'))
+        }
+      } finally {
+        if (active) setLoading(false)
       }
-    }).catch((cause: unknown) => {
-      if (active) {
-        setBoard(null)
-        setError(messageOf(cause, 'Не удалось загрузить доску.'))
-      }
-    }).finally(() => {
-      if (active) setLoading(false)
-    })
+    })()
 
     return () => { active = false }
   }, [boardId])
 
+  /** Сериализует серверные записи: state обновляется асинхронно, поэтому
+   *  проверка только `saving` пропускала бы второй вызов в том же тике. */
+  const beginSaving = useCallback((): boolean => {
+    if (savingRef.current) return false
+
+    savingRef.current = true
+    setSaving(true)
+    setSaveError(null)
+
+    return true
+  }, [])
+
+  const endSaving = useCallback(() => {
+    savingRef.current = false
+    setSaving(false)
+  }, [])
+
+  const applySavedBoard = useCallback((saved: Board, boardAtStart: Board, revisionAtStart: number) => {
+    setBoard((current) => {
+      if (!current) return saved
+      if (current === boardAtStart) return saved
+
+      return { ...current, version: saved.version }
+    })
+    setDirty(revisionRef.current !== revisionAtStart)
+    setConflict(false)
+  }, [])
+
+  const failSave = useCallback((cause: unknown, fallback: string): never => {
+    setSaveError(messageOf(cause, fallback))
+
+    if (cause instanceof ApiError && cause.status === 409) setConflict(true)
+
+    throw cause
+  }, [])
+
   const save = useCallback(async () => {
-    if (!board || saving) return
+    if (!board || !beginSaving()) return
 
     const boardAtStart = board
     const revisionAtStart = revisionRef.current
 
-    setSaving(true)
-    setSaveError(null)
-
     try {
       const result = await saveBoard(boardAtStart)
 
-      setBoard((current) => {
-        if (!current) return result.board
-        if (current === boardAtStart) return result.board
-
-        return { ...current, version: result.board.version }
-      })
-      setDirty(revisionRef.current !== revisionAtStart)
-      setConflict(false)
-      setError(null)
+      if (isCurrentBoard()) applySavedBoard(result.board, boardAtStart, revisionAtStart)
     } catch (cause) {
-      const message = messageOf(cause, 'Не удалось сохранить доску.')
-
-      setSaveError(message)
-      setError(message)
-      if (cause instanceof ApiError && cause.status === 409) setConflict(true)
-      throw cause
+      if (isCurrentBoard()) failSave(cause, 'Не удалось сохранить доску.')
     } finally {
-      setSaving(false)
+      endSaving()
     }
-  }, [board, saving])
+  }, [board, beginSaving, endSaving, isCurrentBoard, applySavedBoard, failSave])
 
   useEffect(() => {
     if (!board || !dirty || saving || saveError || conflict) return
@@ -159,57 +195,48 @@ export function useBoard(boardId: string): UseBoardResult {
     try {
       const loaded = await fetchBoard(boardId)
 
+      if (!isCurrentBoard()) return
+
       setBoard(loaded)
       setLastMove(null)
     } catch (cause) {
-      const message = messageOf(cause, 'Не удалось загрузить доску.')
+      if (!isCurrentBoard()) return
 
-      setError(message)
+      setError(messageOf(cause, 'Не удалось загрузить доску.'))
       throw cause
     } finally {
-      setLoading(false)
+      if (isCurrentBoard()) setLoading(false)
     }
-  }, [boardId])
+  }, [boardId, isCurrentBoard])
 
   const overwrite = useCallback(async () => {
-    if (!board || saving) return
+    if (!board || !beginSaving()) return
 
     const boardAtStart = board
     const revisionAtStart = revisionRef.current
 
-    setSaving(true)
-    setSaveError(null)
-
     try {
       const latest = await fetchBoard(boardId)
+
+      if (!isCurrentBoard()) return
+
       const result = await saveBoard({ ...boardAtStart, version: latest.version })
 
-      setBoard((current) => {
-        if (!current) return result.board
-        if (current === boardAtStart) return result.board
-
-        return { ...current, version: result.board.version }
-      })
-      setDirty(revisionRef.current !== revisionAtStart)
-      setConflict(false)
-      setError(null)
+      if (isCurrentBoard()) applySavedBoard(result.board, boardAtStart, revisionAtStart)
     } catch (cause) {
-      const message = messageOf(cause, 'Не удалось сохранить доску.')
-
-      setSaveError(message)
-      setError(message)
-      throw cause
+      if (isCurrentBoard()) failSave(cause, 'Не удалось сохранить доску.')
     } finally {
-      setSaving(false)
+      endSaving()
     }
-  }, [board, boardId, saving])
+  }, [board, boardId, beginSaving, endSaving, isCurrentBoard, applySavedBoard, failSave])
 
   const reset = useCallback(async () => {
-    setSaving(true)
-    setSaveError(null)
+    if (!beginSaving()) throw new Error('Дождитесь завершения текущего сохранения.')
 
     try {
       const result = await resetBoard(boardId)
+
+      if (!isCurrentBoard()) return
 
       revisionRef.current = 0
       setBoard(result)
@@ -218,15 +245,14 @@ export function useBoard(boardId: string): UseBoardResult {
       setConflict(false)
       setError(null)
     } catch (cause) {
-      const message = messageOf(cause, 'Не удалось сбросить доску.')
+      if (!isCurrentBoard()) return
 
-      setSaveError(message)
-      setError(message)
+      setSaveError(messageOf(cause, 'Не удалось сбросить доску.'))
       throw cause
     } finally {
-      setSaving(false)
+      endSaving()
     }
-  }, [boardId])
+  }, [boardId, beginSaving, endSaving, isCurrentBoard])
 
   const moveTask = useCallback((taskId: string, targetColumnId: string): MoveTaskResult | null => {
     if (!board) return null
@@ -291,9 +317,13 @@ export function useBoard(boardId: string): UseBoardResult {
 
   const updateBoard = useCallback((patch: Partial<Pick<Board, 'title' | 'description'>>) => {
     if (!board) return
-    if (patch.title === board.title && patch.description === board.description) return
 
-    setBoard({ ...board, ...patch })
+    const nextTitle = patch.title ?? board.title
+    const nextDescription = patch.description ?? board.description
+
+    if (nextTitle === board.title && nextDescription === board.description) return
+
+    setBoard({ ...board, title: nextTitle, description: nextDescription })
     markDirty()
   }, [board, markDirty])
 
@@ -305,8 +335,11 @@ export function useBoard(boardId: string): UseBoardResult {
 
   const setVisibility = useCallback(async (isPublic: boolean) => {
     await setBoardVisibility(boardId, isPublic)
+
+    if (!isCurrentBoard()) return
+
     setBoard((current) => (current ? { ...current, isPublic } : current))
-  }, [boardId])
+  }, [boardId, isCurrentBoard])
 
   const updateTaskMeta = useCallback<UseBoardResult['updateTaskMeta']>((taskId, meta) => {
     // Теги и счётчик комментариев приходят из отдельных endpoint-ов и не
@@ -314,28 +347,27 @@ export function useBoard(boardId: string): UseBoardResult {
     setBoard((current) => {
       if (!current) return null
 
-      if (!current.columns.some((column) => column.tasks.some((task) => task.id === taskId))) {
-        return current
+      const owner = current.columns.find((column) => column.tasks.some((task) => task.id === taskId))
+
+      if (!owner) return current
+
+      return {
+        ...current,
+        columns: current.columns.map((column) =>
+          column.id === owner.id
+            ? {
+              ...column,
+              tasks: column.tasks.map((task) => (task.id === taskId
+                ? {
+                  ...task,
+                  ...(meta.tags !== undefined ? { tags: meta.tags } : {}),
+                  ...(meta.commentCount !== undefined ? { commentCount: meta.commentCount } : {}),
+                }
+                : task)),
+            }
+            : column,
+        ),
       }
-
-      const columns = current.columns.map((column) => {
-        if (!column.tasks.some((task) => task.id === taskId)) return column
-
-        return {
-          ...column,
-          tasks: column.tasks.map((task) => {
-            if (task.id !== taskId) return task
-            const next: TaskCard = { ...task }
-
-            if (meta.tags !== undefined) next.tags = meta.tags
-            if (meta.commentCount !== undefined) next.commentCount = meta.commentCount
-
-            return next
-          }),
-        }
-      })
-
-      return { ...current, columns }
     })
   }, [])
 

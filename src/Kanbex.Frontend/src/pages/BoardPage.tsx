@@ -97,7 +97,7 @@ export function BoardPage() {
   const isCreator = role === 'creator'
   const progress = getBoardProgress(board)
   const quickAddColumn = [...board.columns].sort((a, b) => a.order - b.order)[0] ?? null
-  const wipRejection = lastMove?.rejection === 'wip-limit'
+  const wipRejection = lastMove !== null && !lastMove.moved && lastMove.rejection === 'wip-limit'
   const createColumn = dialogs.createColumnId
     ? board.columns.find((column) => column.id === dialogs.createColumnId) ?? null
     : null

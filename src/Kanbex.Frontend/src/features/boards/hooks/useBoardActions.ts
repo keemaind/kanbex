@@ -2,11 +2,11 @@ import { useCallback } from 'react'
 
 import type { BoardColumn, Tag } from '@/shared/types'
 
-import type { NewTaskInput } from './boardLogic.js'
-import type { BoardDetailsValues } from './BoardSettingsDialog.js'
-import type { TaskEditValues } from './TaskEditDialog.js'
 import type { UseBoardResult } from './useBoard.js'
 import type { UseBoardDialogsResult } from './useBoardDialogs.js'
+import type { BoardDetailsValues } from '../dialogs/BoardSettingsDialog.js'
+import type { TaskEditValues } from '../dialogs/TaskEditDialog.js'
+import type { NewTaskInput } from '../lib/boardLogic.js'
 
 export interface UseBoardActionsResult {
   moveTask: (taskId: string, targetColumnId: string) => void
@@ -76,14 +76,13 @@ export function useBoardActions(
     setCreateColumnId(null)
     if (!result) return
 
-    if (result.rejection === 'wip-limit') {
-      setNotice({ tone: 'danger', text: 'Задача не добавлена: в колонке достигнут WIP-лимит.' })
-
-      return
-    }
-
     if (!result.task) {
-      setNotice({ tone: 'danger', text: 'Задача не добавлена: проверьте название и выбранную колонку.' })
+      setNotice({
+        tone: 'danger',
+        text: result.rejection === 'wip-limit'
+          ? 'Задача не добавлена: в колонке достигнут WIP-лимит.'
+          : 'Задача не добавлена: проверьте название и выбранную колонку.',
+      })
 
       return
     }
